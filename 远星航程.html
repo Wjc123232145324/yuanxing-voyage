@@ -75,7 +75,15 @@ body::-webkit-scrollbar-thumb:hover{background:rgba(240,163,62,.42);border:2px s
   backdrop-filter:blur(8px);
   padding:6px 8px calc(6px + env(safe-area-inset-bottom));}
 .rail-id{display:none}
-.rail-nav{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+.rail-nav{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+.rail-glide{position:absolute;left:0;top:0;width:2px;height:16px;border-radius:2px;
+  background:var(--beacon);opacity:0;pointer-events:none;z-index:1;
+  transform:translateY(var(--gy,0px));
+  transition:transform .46s var(--e-out),opacity .2s linear}
+.rail-glide.is-on{opacity:1}
+@media (max-width:899px){
+  .rail-glide{left:0;top:auto;bottom:0;width:16px;height:2px;transform:translateX(var(--gx,0px))}
+}
 .rail-link{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   width:100%;min-height:56px;padding:6px 2px;border:0;background:none;border-radius:3px;
   color:var(--dust);cursor:pointer;text-decoration:none;font-family:inherit;font-size:11px;letter-spacing:.02em;
@@ -175,7 +183,7 @@ body::-webkit-scrollbar-thumb:hover{background:rgba(240,163,62,.42);border:2px s
   font-size:14px;letter-spacing:.06em;cursor:pointer;border-radius:2px;white-space:nowrap;
   transition:transform .12s ease,background .15s linear,border-color .15s linear}
 .btn:hover{background:#16303f;border-color:#2c5169}
-.btn:active{transform:translateY(1px)}
+.btn:active{transform:translateY(1px) scale(.985)}
 .btn svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.6;fill:none}
 /* 主控键：切角键帽 + 刻线内框 + 键程投影 */
 .btn-primary{position:relative;border:0;color:#1A1105;font-weight:600;padding:0 24px;
@@ -645,7 +653,7 @@ body.is-reveal .console{animation:panel-in .6s cubic-bezier(.2,.7,.2,1) both}
 body.is-reveal .brief{animation:panel-in .6s .09s cubic-bezier(.2,.7,.2,1) both}
 body.is-reveal .starmap-panel{animation:panel-in .6s .18s cubic-bezier(.2,.7,.2,1) both}
 body.is-reveal .stat-row{animation:panel-in .6s .26s cubic-bezier(.2,.7,.2,1) both}
-@keyframes panel-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes panel-in{from{opacity:0;transform:translateY(12px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 .view.is-active{animation:view-in .38s cubic-bezier(.2,.7,.2,1) both}
 @keyframes view-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
@@ -793,7 +801,7 @@ input[type="range"]::-moz-range-thumb{transition:transform .2s var(--e-out),box-
 
 /* 导航游标：从中心展开 */
 .rail-link{transition:color .22s var(--e-soft),background-color .32s var(--e-soft)}
-.rail-link::before{content:"";position:absolute;left:0;top:50%;width:2px;height:16px;
+.rail-link::before{display:none;content:"";position:absolute;left:0;top:50%;width:2px;height:16px;
   margin-top:-8px;background:var(--beacon);opacity:0;transform:scaleY(.35);
   transform-origin:center;transition:transform .34s var(--e-out),opacity .24s var(--e-soft)}
 .rail-link[aria-current="page"]::before{opacity:1;transform:scaleY(1)}
@@ -812,10 +820,11 @@ input[type="range"]::-moz-range-thumb{transition:transform .2s var(--e-out),box-
 
 /* 视图与面板入场：统一 expo 收束 */
 .view.is-active{animation:view-in .44s var(--e-out) both}
-body.is-reveal .console{animation:panel-in .62s var(--e-out) both}
-body.is-reveal .brief{animation:panel-in .62s .08s var(--e-out) both}
-body.is-reveal .starmap-panel{animation:panel-in .62s .16s var(--e-out) both}
-body.is-reveal .stat-row{animation:panel-in .62s .24s var(--e-out) both}
+body.is-reveal .console{animation:panel-in .64s var(--e-out) both}
+body.is-reveal .brief{animation:panel-fade .5s .07s var(--e-out) both}
+body.is-reveal .starmap-panel{animation:panel-fade .48s .13s var(--e-out) both}
+body.is-reveal .stat-row{animation:panel-fade .44s .18s var(--e-out) both}
+@keyframes panel-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 
 /* ===== 柔化一切硬边框：圆角 + 内光 + 无框 ===== */
@@ -1211,9 +1220,9 @@ body.theme-cb{--beacon:#58B6E0;--beacon-deep:#1D5D78;--flare:#D97AB2}
 .cmd-panel{width:min(560px,calc(100vw - 28px));border:1px solid rgba(240,163,62,.24);border-radius:16px;
   background:linear-gradient(180deg,rgba(12,22,32,.98),rgba(5,10,17,.98));
   box-shadow:0 26px 80px rgba(0,0,0,.55),0 0 0 1px rgba(233,241,247,.03) inset;
-  overflow:hidden;transform:translateY(-10px) scale(.985);opacity:.6;
-  transition:transform .34s var(--e-spring),opacity .24s var(--e-soft)}
-#cmdModal.is-open .cmd-panel{transform:none;opacity:1}
+  overflow:hidden;transform:translateY(-10px) scale(.985);opacity:.6;filter:blur(7px);
+  transition:transform .36s var(--e-spring),opacity .26s var(--e-soft),filter .32s var(--e-out)}
+#cmdModal.is-open .cmd-panel{transform:none;opacity:1;filter:none}
 .cmd-head{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid rgba(131,153,172,.14)}
 .cmd-glyph{font-family:var(--font-mono);font-size:12px;color:var(--beacon);letter-spacing:.12em}
 #cmdInput{flex:1;min-width:0;height:30px;border:0;background:transparent;color:var(--star);
@@ -1274,10 +1283,10 @@ body.is-docked .rest-breath{opacity:1}
 .view.is-active{view-transition-name:page}
 @supports (view-transition-name: page){.view.is-active{animation:none}}
 html.is-vt .view.is-active{animation:none}
-::view-transition-old(page){animation:yxPageOut .24s var(--e-soft) both}
+::view-transition-old(page){animation:yxPageOut .34s var(--e-out) both}
 ::view-transition-new(page){animation:yxPageIn .44s var(--e-out) both}
-@keyframes yxPageOut{to{opacity:0;transform:translateY(-7px) scale(.992)}}
-@keyframes yxPageIn{from{opacity:0;transform:translateY(10px) scale(.996)}}
+@keyframes yxPageOut{to{opacity:0;transform:translateY(-6px) scale(.994);filter:blur(3px)}}
+@keyframes yxPageIn{from{opacity:0;transform:translateY(12px) scale(.998);filter:blur(5px)}}
 
 @media (prefers-reduced-motion: reduce){
   .heat-cell.heat-anim{animation:none}
@@ -1286,6 +1295,17 @@ html.is-vt .view.is-active{animation:none}
 }
 /* 工具类：置于样式表末尾，靠级联顺序生效 */
 .is-ui-hidden{display:none}
+/* 滚动进入：仅由 JS 打标，脚本不跑则不生效 */
+[data-rv]{opacity:0;transform:translateY(10px);filter:blur(3px);
+  transition:opacity .5s var(--e-out) var(--rv-delay,0ms),
+    transform .56s var(--e-out) var(--rv-delay,0ms),
+    filter .5s var(--e-out) var(--rv-delay,0ms)}
+[data-rv].is-in{opacity:1;transform:none;filter:none}
+@media (prefers-reduced-motion: reduce){
+  [data-rv]{opacity:1 !important;transform:none !important;filter:none !important;transition:none !important}
+  .rail-glide{transition:none}
+  ::view-transition-old(page),::view-transition-new(page){animation:none}
+}
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 </head>
@@ -1319,6 +1339,7 @@ html.is-vt .view.is-active{animation:none}
     </div>
 
     <nav class="rail-nav" aria-label="主导航">
+      <div class="rail-glide" id="railGlide" aria-hidden="true"></div>
       <button class="rail-link" type="button" data-view="voyage" aria-current="page">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18" stroke-dasharray="2 4"/><path d="M12 12l4.5-2.2-2.2 4.5-2.3-2.3z" fill="currentColor" stroke="none"/></svg>
         <span>航行</span>
@@ -5942,6 +5963,7 @@ function setView(id) {
       if (a.dataset.view === id) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
+    syncRailGlide();
     const active = $('#view-' + id);
     if (active) $('#viewTitle').textContent = active.dataset.title || '航行台';
     if (id === 'voyage') syncAmbientIndicator();
@@ -5967,6 +5989,57 @@ function setView(id) {
     }
   }
   apply();
+}
+
+/* ---------- 侧栏滑块 ---------- */
+function syncRailGlide() {
+  const glide = $('#railGlide');
+  if (!glide) return;
+  const link = document.querySelector('.rail-link[aria-current="page"]');
+  if (!link) { glide.classList.remove('is-on'); return; }
+  glide.style.setProperty('--gy', (link.offsetTop + link.offsetHeight / 2 - 8) + 'px');
+  glide.style.setProperty('--gx', (link.offsetLeft + link.offsetWidth / 2 - 8) + 'px');
+  glide.classList.add('is-on');
+}
+
+/* ---------- 滚动进入 ---------- */
+let revealObserver = null;
+function markReveal(root) {
+  if (!revealObserver) return;
+  const nodes = $$('.panel,.stat,.badge,.log-item,.mission-item,.dex-item,.title-tier,.set-group', root || document);
+  for (let i = 0; i < nodes.length; i++) {
+    const el = nodes[i];
+    if (el.dataset.rv === '1' || el.classList.contains('is-in')) continue;
+    if (el.closest('.console') || el.closest('.deck') || el.closest('.modal')) continue;
+    el.dataset.rv = '1';
+    el.style.setProperty('--rv-delay', ((i % 3) * 45) + 'ms');
+    revealObserver.observe(el);
+  }
+}
+function initScrollReveal() {
+  if (!('IntersectionObserver' in window)) return;
+  if (document.body.classList.contains('is-lowfx')) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  revealObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-in');
+      revealObserver.unobserve(entry.target);
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+  markReveal(document);
+  let moTimer = null;
+  const mo = new MutationObserver(function () {
+    clearTimeout(moTimer);
+    moTimer = setTimeout(function () { markReveal(document); }, 180);
+  });
+  $$('.view').forEach(function (v) { mo.observe(v, { childList: true, subtree: true }); });
+  setTimeout(function () {
+    $$('[data-rv]:not(.is-in)').forEach(function (el) {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight * 1.15 && r.bottom > 0) el.classList.add('is-in');
+    });
+  }, 2400);
 }
 
 /* ---------- 提示 / 模态 ---------- */
@@ -8667,6 +8740,10 @@ function boot() {
 
   renderAll();
   setView(currentView());
+  initScrollReveal();
+  requestAnimationFrame(syncRailGlide);
+  window.addEventListener('resize', syncRailGlide, { passive: true });
+  window.addEventListener('load', syncRailGlide);
   if (!cloudCfg) setTimeout(markLoginGuideReady, 1200);
   else setTimeout(markLoginGuideReady, 2600);
   if (pendingDraft) setTimeout(function () { promptDraft(pendingDraft); }, 520);
