@@ -1,0 +1,46 @@
+name: publish
+on:
+  push:
+    paths:
+      - .publish/latest.json
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: read manifest
+        id: m
+        run: |
+          set -euo pipefail
+          url=$(jq -r .url .publish/latest.json)
+          sha=$(jq -r .sha1 .publish/latest.json)
+          ver=$(jq -r .version .publish/latest.json)
+          test -n "$url" && test -n "$sha" && test -n "$ver"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "ver=$ver" >> "$GITHUB_OUTPUT"
+      - name: fetch and verify
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "${{ steps.m.outputs.url }}" -o /tmp/next.html
+          echo "${{ steps.m.outputs.sha }}  /tmp/next.html" | sha1sum -c -
+      - name: replace and push
+        run: |
+          set -euo pipefail
+          cp /tmp/next.html "远星航程.html"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "远星航程.html"
+          if git diff --cached --quiet; then
+            echo "no content change"
+            exit 0
+          fi
+          git commit -m "Publish ${{ steps.m.outputs.ver }}"
+          git push
