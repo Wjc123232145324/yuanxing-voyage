@@ -1,4 +1,4 @@
-<!-- 远星航程 v48.4，单文件专注计时器，打开即用，数据存本地 -->
+<!-- 远星航程 v48.5，单文件专注计时器，打开即用，数据存本地 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -369,6 +369,18 @@ body::-webkit-scrollbar-thumb:hover{background:rgba(240,163,62,.42);border:2px s
 .starmap .track{position:absolute;left:10%;right:10%;top:var(--my);height:1px;background:rgba(131,153,172,.38)}
 .starmap .track-fill{position:absolute;left:0;top:0;height:1px;background:var(--beacon);
   box-shadow:0 0 12px rgba(240,163,62,.45);transition:width .5s cubic-bezier(.22,1,.36,1)}
+/* 走过的那段撒一层极淡星尘，和没走过的留白分开 */
+.starmap .dust{position:absolute;left:10%;top:calc(var(--my) - 15px);height:30px;width:0;pointer-events:none;
+  background-image:
+    linear-gradient(180deg,rgba(240,163,62,0) 0%,rgba(240,163,62,.055) 46%,rgba(240,163,62,0) 100%),
+    radial-gradient(circle at 5px 6px,rgba(240,163,62,.62) 0 .9px,rgba(240,163,62,0) 1.3px),
+    radial-gradient(circle at 17px 19px,rgba(233,241,247,.42) 0 .8px,rgba(233,241,247,0) 1.2px),
+    radial-gradient(circle at 29px 11px,rgba(240,163,62,.42) 0 .7px,rgba(240,163,62,0) 1.1px);
+  background-size:100% 100%,34px 26px,46px 32px,58px 22px;opacity:.62;
+  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.1),#000 34%);
+  mask-image:linear-gradient(90deg,rgba(0,0,0,.1),#000 34%);
+  transition:width .6s cubic-bezier(.22,1,.36,1)}
+
 /* 走过的航迹：主线下方的断续残迹，只铺到当前船位 */
 .starmap .wake{position:absolute;left:10%;top:calc(var(--my) + 4px);height:1px;width:0;
   background:repeating-linear-gradient(90deg,rgba(240,163,62,.6) 0 3px,rgba(240,163,62,0) 3px 8px);
@@ -464,18 +476,17 @@ body::-webkit-scrollbar-thumb:hover{background:rgba(240,163,62,.42);border:2px s
 }
 .jr-control{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;margin-top:8px}
 .jr-end{font-family:var(--font-mono);font-size:11px;color:var(--dust-dim);letter-spacing:.04em;white-space:nowrap}
-#jrRange{height:28px;--jr-progress:0%}
-#jrRange:disabled{opacity:.42}
-#jrRange::-webkit-slider-runnable-track{height:2px;border-radius:0;
-  background:linear-gradient(90deg,var(--beacon) var(--jr-progress,0%),rgba(131,153,172,.26) var(--jr-progress,0%))}
-#jrRange::-moz-range-track{height:2px;border-radius:0;
-  background:linear-gradient(90deg,var(--beacon) var(--jr-progress,0%),rgba(131,153,172,.26) var(--jr-progress,0%))}
-#jrRange::-webkit-slider-thumb{width:15px;height:15px;margin-top:-6.5px;border:1px solid var(--beacon);
-  background:var(--void);box-shadow:0 0 0 3px rgba(240,163,62,.1)}
-#jrRange::-moz-range-thumb{width:13px;height:13px;border:1px solid var(--beacon);background:var(--void);
-  box-shadow:0 0 0 3px rgba(240,163,62,.1)}
-#jrRange:active::-webkit-slider-thumb{transform:scale(1.22);box-shadow:0 0 0 5px rgba(240,163,62,.16)}
-#jrRange:active::-moz-range-thumb{transform:scale(1.18);box-shadow:0 0 0 5px rgba(240,163,62,.16)}
+/* 段长刻度条：每段宽度按该段实际时长分配 */
+.jr-strip{position:relative;display:flex;align-items:flex-end;gap:2px;height:18px;padding:2px 0 0;cursor:pointer;min-width:0}
+.jr-strip:focus-visible{outline:2px solid rgba(240,163,62,.5);outline-offset:4px;border-radius:4px}
+.jr-strip[aria-disabled="true"]{opacity:.4;pointer-events:none}
+.jr-seg{flex:1 1 0;min-width:4px;height:6px;border:0;padding:0;border-radius:2px 2px 0 0;
+  background:rgba(240,163,62,.30);cursor:pointer;
+  transition:height .18s var(--e-soft),background .18s var(--e-soft)}
+.jr-seg[data-state="abort"]{background:rgba(217,91,68,.34)}
+.jr-seg:hover{background:rgba(240,163,62,.55)}
+.jr-seg.is-on{height:11px;background:var(--beacon)}
+.jr-seg[data-state="abort"].is-on{background:var(--flare)}
 .jr-hint{margin:1px 0 0;font-size:12px;line-height:1.5;color:var(--dust-dim);text-align:center}
 @media (prefers-reduced-motion:reduce){
   .jr-img{transition:none}
@@ -1641,6 +1652,7 @@ html.is-vt .view.is-active{animation:none}
           <p id="mapMeta">累计 0 光年，下一站月影带</p>
         </div>
         <div class="starmap" id="starmap">
+          <div class="dust" id="trackDust"></div>
           <div class="wake" id="trackWake"></div>
           <div class="track"><div class="track-fill" id="trackFill" style="width:0"></div></div>
         </div>
@@ -1726,10 +1738,11 @@ html.is-vt .view.is-active{animation:none}
           </div>
           <div class="jr-control">
             <span class="jr-end" id="jrStart">最早</span>
-            <input id="jrRange" type="range" min="0" max="0" value="0" step="1" aria-label="回看航程">
+            <div class="jr-strip" id="jrStrip" role="slider" tabindex="0" aria-label="航段刻度，左右方向键换段"
+              aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
             <span class="jr-end" id="jrEnd">最近</span>
           </div>
-          <p class="jr-hint">拖动滑杆或左右滑动画面，回看之前每一段航程。</p>
+          <p class="jr-hint">点选刻度条或左右滑动画面，回看之前每一段航程。</p>
         </div>
     </section>
 
@@ -3739,6 +3752,8 @@ function renderStarmap() {
   const wakeEl = $('#trackWake');
   // 航迹轨道只占整幅的 80%（左右各留 10%），宽度按同一比例换算
   if (wakeEl) wakeEl.style.width = (prog * 80).toFixed(2) + '%';
+  const dustEl = $('#trackDust');
+  if (dustEl) dustEl.style.width = (prog * 80).toFixed(2) + '%';
   const ship = $('#shipmark');
   if (ship) ship.style.left = mapPos(m.totalLy).toFixed(2) + '%';
 
@@ -3795,6 +3810,33 @@ function setReelIndex(value) {
   reelIndex = idx;
   renderJourneyReel();
 }
+function buildReelStrip() {
+  const strip = $('#jrStrip');
+  if (!strip) return;
+  strip.innerHTML = reelSessions.map(function (x, i) {
+    const d = Math.max(0, Math.round(x.focusSec || 0));
+    return '<button type="button" class="jr-seg" data-i="' + i + '" tabindex="-1" aria-hidden="true" ' +
+      'data-state="' + (x.completed ? 'done' : 'abort') + '" ' +
+      'style="flex-grow:' + Math.max(60, d) + '"></button>';
+  }).join('');
+}
+function syncReelStrip(s) {
+  const strip = $('#jrStrip');
+  if (!strip) return;
+  $$('.jr-seg', strip).forEach(function (b) {
+    b.classList.toggle('is-on', Number(b.dataset.i) === reelIndex);
+  });
+  strip.setAttribute('aria-valuemin', '0');
+  strip.setAttribute('aria-valuemax', String(Math.max(0, reelSessions.length - 1)));
+  strip.setAttribute('aria-valuenow', String(Math.max(0, reelIndex)));
+  strip.setAttribute('aria-valuetext',
+    '第 ' + (reelIndex + 1) + ' 段，共 ' + reelSessions.length + ' 段，' +
+    reelDay(s.end) + '，' + (s.taskTitle || '自由航行') + '，' + (s.completed ? '抵达' : '返航') +
+    '，' + fmtClock(Math.max(0, Math.round(s.focusSec || 0))));
+  strip.setAttribute('aria-disabled', reelSessions.length <= 1 ? 'true' : 'false');
+  strip.tabIndex = reelSessions.length <= 1 ? -1 : 0;
+}
+
 function renderJourneyReel() {
   const box = $('#journeyReel');
   if (!box) return;
@@ -3814,6 +3856,7 @@ function renderJourneyReel() {
     if (wasLatest || idx < 0) idx = sessions.length - 1;
     reelIndex = idx;
     if (oldIndex >= 0 && idx !== oldIndex) reelDir = idx > oldIndex ? 1 : -1;
+    buildReelStrip();
   }
 
   if (!reelSessions.length) {
@@ -3857,19 +3900,11 @@ function renderJourneyReel() {
   }
   reelKey = nextKey;
 
-  const range = $('#jrRange');
-  range.max = String(Math.max(0, reelSessions.length - 1));
-  range.value = String(reelIndex);
-  const pct = reelSessions.length > 1 ? (reelIndex / (reelSessions.length - 1)) * 100 : 0;
-  range.style.setProperty('--jr-progress', pct.toFixed(1) + '%');
-  range.setAttribute('aria-valuetext',
-    '第 ' + (reelIndex + 1) + ' 段，共 ' + reelSessions.length + ' 段，' +
-    reelDay(s.end) + '，' + title + '，' + status + '，' + fmtClock(dur));
-  range.disabled = reelSessions.length <= 1;
+  syncReelStrip(s);
   const hint = box.querySelector('.jr-hint');
   if (hint) hint.textContent = reelSessions.length <= 1
     ? '完成更多航段后，可以在这里回看每一段航程。'
-    : '拖动滑杆或左右滑动画面，回看之前每一段航程。';
+    : '点选刻度条或左右滑动画面，回看之前每一段航程。';
   $('#jrStart').textContent = reelDay(reelSessions[0].end);
   $('#jrEnd').textContent = reelDay(reelSessions[reelSessions.length - 1].end);
   $('#jrPrev').disabled = reelIndex <= 0;
@@ -7835,10 +7870,17 @@ function bindEvents() {
     }
   }, true);
 
-  const jrRange = $('#jrRange');
-  if (jrRange) {
-    jrRange.addEventListener('input', function () {
-      setReelIndex(Number(jrRange.value));
+  const jrStrip = $('#jrStrip');
+  if (jrStrip) {
+    jrStrip.addEventListener('click', function (e) {
+      const seg = e.target.closest('.jr-seg');
+      if (seg) setReelIndex(Number(seg.dataset.i));
+    });
+    jrStrip.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); setReelIndex(reelIndex + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); setReelIndex(reelIndex - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); setReelIndex(0); }
+      else if (e.key === 'End') { e.preventDefault(); setReelIndex(reelSessions.length - 1); }
     });
   }
   const jrPrev = $('#jrPrev'), jrNext = $('#jrNext');
