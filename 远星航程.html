@@ -1,4 +1,4 @@
-<!-- 远星航程 v48.2，单文件专注计时器，打开即用，数据存本地 -->
+<!-- 远星航程 v48.3，单文件专注计时器，打开即用，数据存本地 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -369,11 +369,18 @@ body::-webkit-scrollbar-thumb:hover{background:rgba(240,163,62,.42);border:2px s
 .starmap .track{position:absolute;left:10%;right:10%;top:var(--my);height:1px;background:rgba(131,153,172,.38)}
 .starmap .track-fill{position:absolute;left:0;top:0;height:1px;background:var(--beacon);
   box-shadow:0 0 12px rgba(240,163,62,.45);transition:width .5s cubic-bezier(.22,1,.36,1)}
+/* 走过的航迹：主线下方的断续残迹，只铺到当前船位 */
+.starmap .wake{position:absolute;left:10%;top:calc(var(--my) + 4px);height:1px;width:0;
+  background:repeating-linear-gradient(90deg,rgba(240,163,62,.6) 0 3px,rgba(240,163,62,0) 3px 8px);
+  opacity:.55;transition:width .6s cubic-bezier(.22,1,.36,1);
+  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.12),#000 92%);
+  mask-image:linear-gradient(90deg,rgba(0,0,0,.12),#000 92%)}
 .starmap .tick{position:absolute;top:calc(var(--my) - 5px);width:1px;height:11px;background:var(--steel)}
 .starmap .node{position:absolute;top:var(--my);width:0;height:0}
 .node .dot{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border:1px solid rgba(131,153,172,.7);
   border-radius:50%;background:var(--void);transition:.2s linear}
-.node.reached .dot{border-color:var(--beacon);background:var(--beacon-deep)}
+.node.reached .dot{border-color:rgba(240,163,62,.85);background:var(--beacon-deep);
+  box-shadow:0 0 0 3px rgba(240,163,62,.07)}
 .node.current .dot{left:-6px;top:-6px;width:12px;height:12px;border-color:var(--beacon);
   background:var(--beacon);box-shadow:0 0 0 4px rgba(240,163,62,.14)}
 .node .lbl{position:absolute;left:-28px;width:56px;text-align:center;
@@ -397,6 +404,8 @@ body::-webkit-scrollbar-thumb:hover{background:rgba(240,163,62,.42);border:2px s
   .node.current .ly{display:block}
 }
 .shipmark{position:absolute;top:var(--my);transform:translate(-50%,-50%);transition:left .6s cubic-bezier(.22,1,.36,1)}
+.shipmark::before{content:"";position:absolute;right:9px;top:50%;width:30px;height:1px;transform:translateY(-50%);
+  background:linear-gradient(270deg,rgba(240,163,62,.6),rgba(240,163,62,0))}
 .shipmark svg{width:16px;height:16px;stroke:var(--beacon);stroke-width:1.6;fill:none}
 
 /* 航程回看 */
@@ -445,7 +454,13 @@ body::-webkit-scrollbar-thumb:hover{background:rgba(240,163,62,.42);border:2px s
 .jr-arrow.prev{left:9px}
 .jr-arrow.next{right:9px}
 @media (max-width:620px){
+  /* 窄屏不把字压在图上：图占一段，说明落到图下方 */
   .jr-arrow{top:9px;transform:none}
+  .jr-stage{aspect-ratio:16/9;min-height:0;max-height:none}
+  .jr-shade{background:linear-gradient(180deg,rgba(5,10,17,.02) 46%,rgba(4,9,14,.55) 100%)}
+  .jr-copy{position:static;left:auto;right:auto;bottom:auto;margin-top:11px;pointer-events:auto}
+  .jr-title{font-size:18px}
+  .jr-sub,.jr-title{white-space:normal;overflow:visible;text-overflow:clip}
 }
 .jr-control{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;margin-top:8px}
 .jr-end{font-family:var(--font-mono);font-size:11px;color:var(--dust-dim);letter-spacing:.04em;white-space:nowrap}
@@ -1626,6 +1641,7 @@ html.is-vt .view.is-active{animation:none}
           <p id="mapMeta">累计 0 光年，下一站月影带</p>
         </div>
         <div class="starmap" id="starmap">
+          <div class="wake" id="trackWake"></div>
           <div class="track"><div class="track-fill" id="trackFill" style="width:0"></div></div>
         </div>
       </section>
@@ -3720,6 +3736,8 @@ function renderStarmap() {
   const prog = Math.sqrt(clamp(m.totalLy, 0, MAP_MAX) / MAP_MAX);
 
   $('#trackFill').style.width = (prog * 100).toFixed(2) + '%';
+  const wakeEl = $('#trackWake');
+  if (wakeEl) wakeEl.style.width = (prog * 100).toFixed(2) + '%';
   const ship = $('#shipmark');
   if (ship) ship.style.left = mapPos(m.totalLy).toFixed(2) + '%';
 
