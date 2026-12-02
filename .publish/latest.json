@@ -1,7 +1,7 @@
 {
-  "version": "v48.1",
-  "url": "https://aka.doubaocdn.com/s/Hf97AZCvan",
-  "sha1": "78c6060cf9de87543337fae27e70b855a8f14021",
-  "bytes": 597313,
-  "note": "加构建标记，验证常驻发布流水线"
+  "version": "v48.2",
+  "url": "https://aka.doubaocdn.com/s/Ux4bjGIRgZ",
+  "sha1": "c2159bf13412e1b2003d3c4ed14a75aa34db406b",
+  "bytes": 555866,
+  "note": "航线图置顶并去星空照片、日志改时间轴、舰体加门槛阶梯"
 }
