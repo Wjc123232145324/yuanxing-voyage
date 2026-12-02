@@ -1,0 +1,24 @@
+name: publish-v48
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  publish:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify
+        run: |
+          curl -sSL "https://aka.doubaocdn.com/s/qKDZ83XJqH" -o /tmp/new.html
+          printf '%s  %s\n' 'c9a97a5d8769a51016baa26642d4197a59edb633' '/tmp/new.html' | sha1sum -c -
+      - name: Commit
+        run: |
+          cp /tmp/new.html "远星航程.html"
+          git config user.name "publish-bot"
+          git config user.email "publish-bot@users.noreply.github.com"
+          git add "远星航程.html"
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "Publish v48 skill-pass"
+          git push
