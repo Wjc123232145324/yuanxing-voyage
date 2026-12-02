@@ -1,7 +1,7 @@
 {
-  "version": "v48.3",
-  "url": "https://aka.doubaocdn.com/s/XZm1ydVLTV",
-  "sha1": "cd456041bf8d7a8a2c241a532af123be6748a8f8",
-  "bytes": 557146,
-  "note": "航线加航迹虚线，窄屏回看改为图在上字在下"
+  "version": "v48.4",
+  "url": "https://aka.doubaocdn.com/s/rY14iTEX4P",
+  "sha1": "989d0e5fd23a950fc011a30a276f6379e4cb1a14",
+  "bytes": 557234,
+  "note": "修正航迹虚线超出船位的换算错误"
 }
