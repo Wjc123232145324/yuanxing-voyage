@@ -1,4 +1,4 @@
-<!-- 远星航程 v48.5，单文件专注计时器，打开即用，数据存本地 -->
+<!-- 远星航程 v48.6，单文件专注计时器，打开即用，数据存本地 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -423,6 +423,9 @@ body::-webkit-scrollbar-thumb:hover{background:rgba(240,163,62,.42);border:2px s
 /* 航程回看 */
 .jr-panel{margin-top:24px;padding:16px 18px 12px;border:1px solid var(--steel);background:var(--hull)}
 .jr-panel.is-reveal{animation:jrPanelIn .58s var(--e-out) both}
+.jr-filter{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.jr-filter[hidden]{display:none}
+.jr-filter .chip{min-height:30px;padding:0 11px;font-size:11.5px;letter-spacing:.04em;border-radius:8px}
 @keyframes jrPanelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .jr-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px}
 .jr-kicker{font-family:var(--font-sans);font-size:11px;letter-spacing:.02em;color:var(--dust)}
@@ -477,16 +480,17 @@ body::-webkit-scrollbar-thumb:hover{background:rgba(240,163,62,.42);border:2px s
 .jr-control{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;margin-top:8px}
 .jr-end{font-family:var(--font-mono);font-size:11px;color:var(--dust-dim);letter-spacing:.04em;white-space:nowrap}
 /* 段长刻度条：每段宽度按该段实际时长分配 */
-.jr-strip{position:relative;display:flex;align-items:flex-end;gap:2px;height:18px;padding:2px 0 0;cursor:pointer;min-width:0}
+.jr-strip{position:relative;display:flex;align-items:flex-end;gap:0;height:18px;padding:2px 0 0;cursor:pointer;min-width:0}
 .jr-strip:focus-visible{outline:2px solid rgba(240,163,62,.5);outline-offset:4px;border-radius:4px}
 .jr-strip[aria-disabled="true"]{opacity:.4;pointer-events:none}
-.jr-seg{flex:1 1 0;min-width:4px;height:6px;border:0;padding:0;border-radius:2px 2px 0 0;
+.jr-seg{flex:1 1 0;min-width:4px;height:6px;border:0;padding:0;border-radius:1px;
+  box-shadow:inset -1px 0 0 rgba(4,9,14,.85);
   background:rgba(240,163,62,.30);cursor:pointer;
   transition:height .18s var(--e-soft),background .18s var(--e-soft)}
 .jr-seg[data-state="abort"]{background:rgba(217,91,68,.34)}
 .jr-seg:hover{background:rgba(240,163,62,.55)}
 .jr-seg.is-on{height:11px;background:var(--beacon)}
-.jr-seg[data-state="abort"].is-on{background:var(--flare)}
+.jr-seg[data-state="abort"].is-on{background:rgba(217,91,68,.6)}
 .jr-hint{margin:1px 0 0;font-size:12px;line-height:1.5;color:var(--dust-dim);text-align:center}
 @media (prefers-reduced-motion:reduce){
   .jr-img{transition:none}
@@ -1721,6 +1725,7 @@ html.is-vt .view.is-active{animation:none}
             <span class="jr-kicker">航程回看</span>
             <span class="jr-counter" id="jrCounter">—</span>
           </div>
+          <div class="jr-filter" id="jrFilter" role="group" aria-label="按科目筛选回看" hidden></div>
           <div class="jr-frame">
             <div class="jr-stage" id="jrStage" role="group" tabindex="0" aria-label="航程回看，可左右滑动或使用方向键">
               <img class="jr-img is-on" id="jrImgA" alt="" draggable="false" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
@@ -3777,6 +3782,7 @@ let reelSig = '';
 let reelDir = 1;
 let reelKey = '';
 let reelRevealed = false;
+let reelFilter = 'all';
 
 function reelDay(ts) {
   const d = new Date(ts);
@@ -3810,6 +3816,32 @@ function setReelIndex(value) {
   reelIndex = idx;
   renderJourneyReel();
 }
+function renderReelFilter(tags) {
+  const bar = $('#jrFilter');
+  if (!bar) return;
+  if (tags.length < 2) {
+    bar.hidden = true;
+    bar.innerHTML = '';
+    return;
+  }
+  bar.hidden = false;
+  const want = ['all'].concat(tags).join('|');
+  if (bar.dataset.sig === want && bar.dataset.on === reelFilter) return;
+  bar.dataset.sig = want;
+  bar.dataset.on = reelFilter;
+  bar.innerHTML = ['all'].concat(tags).map(function (t) {
+    const on = reelFilter === t;
+    return '<button class="chip" type="button" data-jrf="' + escapeHTML(t) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+      (t === 'all' ? '全部' : escapeHTML(t)) + '</button>';
+  }).join('');
+}
+function setReelFilter(value) {
+  if (reelFilter === value) return;
+  reelFilter = value;
+  reelIndex = -1;
+  reelSig = '';
+  renderJourneyReel();
+}
 function buildReelStrip() {
   const strip = $('#jrStrip');
   if (!strip) return;
@@ -3840,11 +3872,25 @@ function syncReelStrip(s) {
 function renderJourneyReel() {
   const box = $('#journeyReel');
   if (!box) return;
-  const sessions = S.sessions.filter(function (s) { return s.end; })
+  const all = S.sessions.filter(function (s) { return s.end; })
     .sort(function (a, b) { return a.end - b.end; });
+  const tags = [];
+  all.forEach(function (s) {
+    const t = s.tag || '综合';
+    if (tags.indexOf(t) < 0) tags.push(t);
+  });
+  tags.sort(function (a, b) {
+    const ka = Object.keys(STAR_KINDS).indexOf(a), kb = Object.keys(STAR_KINDS).indexOf(b);
+    return (ka < 0 ? 99 : ka) - (kb < 0 ? 99 : kb);
+  });
+  if (reelFilter !== 'all' && tags.indexOf(reelFilter) < 0) reelFilter = 'all';
+  const sessions = reelFilter === 'all' ? all : all.filter(function (s) {
+    return (s.tag || '综合') === reelFilter;
+  });
+  renderReelFilter(tags);
   const sig = sessions.map(function (s) {
     return [s.id, s.end, s.focusSec, s.completed ? 1 : 0, s.taskTitle || ''].join(':');
-  }).join('|');
+  }).join('|') + '#' + reelFilter;
 
   if (sig !== reelSig) {
     const selectedId = reelSessions[reelIndex] ? reelSessions[reelIndex].id : '';
@@ -3903,7 +3949,7 @@ function renderJourneyReel() {
   syncReelStrip(s);
   const hint = box.querySelector('.jr-hint');
   if (hint) hint.textContent = reelSessions.length <= 1
-    ? '完成更多航段后，可以在这里回看每一段航程。'
+    ? (reelFilter === 'all' ? '完成更多航段后，可以在这里回看每一段航程。' : '这个科目目前只有一段航程。')
     : '点选刻度条或左右滑动画面，回看之前每一段航程。';
   $('#jrStart').textContent = reelDay(reelSessions[0].end);
   $('#jrEnd').textContent = reelDay(reelSessions[reelSessions.length - 1].end);
@@ -7870,6 +7916,13 @@ function bindEvents() {
     }
   }, true);
 
+  const jrFilter = $('#jrFilter');
+  if (jrFilter) {
+    jrFilter.addEventListener('click', function (e) {
+      const chip = e.target.closest('[data-jrf]');
+      if (chip) setReelFilter(chip.dataset.jrf);
+    });
+  }
   const jrStrip = $('#jrStrip');
   if (jrStrip) {
     jrStrip.addEventListener('click', function (e) {
