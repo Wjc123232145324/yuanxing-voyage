@@ -29,7 +29,9 @@ jobs:
       - name: fetch and verify
         run: |
           set -euo pipefail
-          curl -fsSL --retry 3 "${{ steps.m.outputs.url }}" -o /tmp/next.html
+          # CDN 刚上传时可能还没生效，重试到文件就绪为止（含 404/5xx）
+          curl -fsSL --retry 8 --retry-delay 6 --retry-all-errors --retry-max-time 120 \
+            "${{ steps.m.outputs.url }}" -o /tmp/next.html
           echo "${{ steps.m.outputs.sha }}  /tmp/next.html" | sha1sum -c -
       - name: replace and push
         run: |
