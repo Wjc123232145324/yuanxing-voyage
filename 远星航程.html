@@ -1,4 +1,4 @@
-<!-- 远星航程 v48.3，单文件专注计时器，打开即用，数据存本地 -->
+<!-- 远星航程 v48.4，单文件专注计时器，打开即用，数据存本地 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -3737,7 +3737,8 @@ function renderStarmap() {
 
   $('#trackFill').style.width = (prog * 100).toFixed(2) + '%';
   const wakeEl = $('#trackWake');
-  if (wakeEl) wakeEl.style.width = (prog * 100).toFixed(2) + '%';
+  // 航迹轨道只占整幅的 80%（左右各留 10%），宽度按同一比例换算
+  if (wakeEl) wakeEl.style.width = (prog * 80).toFixed(2) + '%';
   const ship = $('#shipmark');
   if (ship) ship.style.left = mapPos(m.totalLy).toFixed(2) + '%';
 
