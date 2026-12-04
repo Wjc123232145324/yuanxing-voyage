@@ -1,7 +1,7 @@
 {
-  "version": "v48.7",
-  "url": "https://aka.doubaocdn.com/s/5VbY4aGAzH",
-  "sha1": "bd5ebbcf1085bd0773ad6e4c3aabd36bd0a878ad",
-  "bytes": 561372,
-  "note": "按 Harness 评审修：去重 padding、主键切角生效、砍常驻呼吸、图片异步解码、按视图重绘"
+  "version": "v48.8",
+  "url": "https://aka.doubaocdn.com/s/coks20hXWQ",
+  "sha1": "2b4b1145c0cf30572edb24b56bb5e0f8b1f4f9bc",
+  "bytes": 562071,
+  "note": "代码体检：清死规则与重复声明，统计页空态与离线兜底，图表与按钮语义"
 }
