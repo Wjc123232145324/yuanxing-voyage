@@ -1,7 +1,7 @@
 {
-  "version": "v48.8",
-  "url": "https://aka.doubaocdn.com/s/coks20hXWQ",
-  "sha1": "2b4b1145c0cf30572edb24b56bb5e0f8b1f4f9bc",
-  "bytes": 562071,
-  "note": "代码体检：清死规则与重复声明，统计页空态与离线兜底，图表与按钮语义"
+  "version": "v48.9",
+  "url": "https://aka.doubaocdn.com/s/SRPHsr3Z8b",
+  "sha1": "f934347985d0bfa7adc019d7138f437ec30a4fe2",
+  "bytes": 562987,
+  "note": "评审落地：手机隐藏 ⌘K，底栏改实色，日志去重复文案，热力改 8 段分级"
 }
