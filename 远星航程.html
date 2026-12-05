@@ -1,4 +1,4 @@
-<!-- 远星航程 v48.8，单文件专注计时器，打开即用，数据存本地 -->
+<!-- 远星航程 v48.9，单文件专注计时器，打开即用，数据存本地 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -71,7 +71,7 @@ body::-webkit-scrollbar-thumb:hover{background:rgba(240,163,62,.42);border:2px s
 /* ---------- 侧栏 / 底部导航 ---------- */
 .rail-foot{display:none}
 .rail{position:fixed;left:0;right:0;bottom:0;z-index:20;
-  background:rgba(8,17,24,.94);border-top:1px solid var(--steel);
+  background:#080F18;border-top:1px solid var(--steel);
   padding:6px 8px calc(6px + env(safe-area-inset-bottom));}
 .rail-id{display:none}
 .rail-nav{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
@@ -154,6 +154,7 @@ body::-webkit-scrollbar-thumb:hover{background:rgba(240,163,62,.42);border:2px s
 .deck-toggle svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.3}
 .deck-toggle:hover{border-color:rgba(240,163,62,.5);color:var(--star)}
 .deck-toggle:focus-visible{outline:2px solid var(--beacon);outline-offset:2px}
+
 .deck-bottom{position:relative}
 .deck-bottom::before{content:"";position:absolute;left:-13px;right:-13px;bottom:-10px;height:86px;
   pointer-events:none;background:linear-gradient(180deg,rgba(5,10,17,0),rgba(5,10,17,.72) 62%,rgba(5,10,17,.86))}
@@ -939,7 +940,7 @@ input:focus,select:focus,.cloud-input:focus{box-shadow:inset 0 0 0 1px rgba(240,
 .check i{border:0;border-radius:8px;background:rgba(11,24,34,.7);box-shadow:inset 0 0 0 1px rgba(131,153,172,.18)}
 .switch{border:0;border-radius:999px;background:rgba(11,24,34,.7);box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
 .topbar{border-bottom:0;box-shadow:0 1px 0 rgba(131,153,172,.08)}
-.rail{border-top:0;box-shadow:0 -1px 0 rgba(131,153,172,.08);background:rgba(8,17,24,.9)}
+.rail{border-top:0;box-shadow:0 -1px 0 rgba(131,153,172,.08);background:#080F18}
 .toast,.tag,th{border-radius:999px}
 .badge:hover,.mission-item:hover{box-shadow:inset 0 0 0 1px rgba(240,163,62,.22),var(--card-shadow)}
 .badge,.mission-item{transition:box-shadow .3s var(--e-soft),background .3s var(--e-soft)}
@@ -1152,7 +1153,7 @@ body.theme-contrast{--dust:#BCD0DE;--dust-dim:#9AAFC0;--steel:#42607A;--steel-so
 body.theme-cb{--beacon:#58B6E0;--beacon-deep:#1D5D78;--flare:#D97AB2}
 
 .weekly-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.heat-wrap{display:grid;grid-template-columns:44px repeat(4,1fr);gap:4px;padding:6px 2px 4px}
+.heat-wrap{display:grid;grid-template-columns:44px repeat(8,1fr);gap:4px;padding:6px 2px 4px}
 .heat-lb{font-family:var(--font-mono);font-size:11px;color:var(--dust-dim);display:flex;align-items:center;justify-content:flex-end;padding-right:3px}
 .heat-top{font-family:var(--font-mono);font-size:11px;color:var(--dust-dim);text-align:center;padding-bottom:2px}
 .heat-cell{height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;
@@ -1273,6 +1274,7 @@ body.theme-cb{--beacon:#58B6E0;--beacon-deep:#1D5D78;--flare:#D97AB2}
     background .22s var(--e-soft),transform .16s var(--e-spring)}
 .cmd-trigger:hover{border-color:rgba(240,163,62,.45);color:var(--beacon);background:rgba(240,163,62,.06)}
 .cmd-trigger:active{transform:scale(.95)}
+@media (max-width:899px){.cmd-trigger{display:none}}
 
 #cmdModal{position:fixed;inset:0;z-index:90;display:grid;place-items:start center;padding:12vh 14px 24px;
   background:radial-gradient(80% 60% at 50% 0%,rgba(5,10,17,.62),rgba(2,5,9,.86));
@@ -1362,6 +1364,12 @@ html.is-vt .view.is-active{animation:none}
 @media (prefers-reduced-motion: reduce){
   .rail-glide{transition:none}
   ::view-transition-old(page),::view-transition-new(page){animation:none}
+}
+
+/* v48.9：手机端三枚胶囊收敛成一行文字 */
+@media (max-width:899px){
+  .status-island{border:0;background:none;padding:0;min-height:0;box-shadow:none}
+  .deck-toggle{border:0;background:none;padding:0 2px}
 }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -4200,10 +4208,15 @@ function renderLog() {
       dateCN(ts) + ' ' + weekdayCN(ts) + '，' + items.length + ' 段</span>' +
       '<span class="sum">+' + Math.floor(sumSec / 60) + ' ly</span></div>';
     items.forEach(function (s) {
+      const planMin = Math.round((s.plannedSec || 0) / 60);
+      const offMin = Math.round((s.focusSec || 0) / 60);
+      const subTxt = !s.completed
+        ? ('计划 ' + planMin + ' 分钟，中断')
+        : (Math.abs((s.focusSec || 0) - (s.plannedSec || 0)) >= 60 ? ('计划 ' + planMin + ' 分钟，实航 ' + offMin + ' 分钟') : '');
       out += '<div class="log-row"' + (s.completed ? ' data-card="' + s.id + '" title="点开这一段航程卡"' : '') + '>' +
         '<div class="log-time">' + clockOf(s.start) + '</div>' +
         '<div class="log-main"><div class="log-task">' + escapeHTML(s.taskTitle || '未指派任务') +
-        '<span class="sub">计划 ' + Math.round(s.plannedSec / 60) + ' 分钟' + (s.completed ? '，抵达' : '，中断') + '</span>' +
+        (subTxt ? '<span class="sub">' + subTxt + '</span>' : '') +
         '<span class="sub-mobile">专注 ' + fmtClock(s.focusSec) + '，' + (s.completed ? '+' + Math.floor(s.focusSec / 60) + ' ly' : '不计里程') + '</span>' +
         '</div>' + (s.note ? '<span class="log-note">“' + escapeHTML(s.note) + '”</span>' : '') + '</div>' +
         '<div class="log-dur">' + fmtClock(s.focusSec) + '</div>' +
@@ -4698,8 +4711,10 @@ function weekCompare() {
 }
 
 const HEAT_SLOTS = [
-  { k: '夜', from: 0, to: 6 }, { k: '早', from: 6, to: 12 },
-  { k: '午', from: 12, to: 18 }, { k: '晚', from: 18, to: 24 }
+  { k: '00', name: '深夜', from: 0, to: 3 },  { k: '03', name: '凌晨', from: 3, to: 6 },
+  { k: '06', name: '清晨', from: 6, to: 9 },  { k: '09', name: '上午', from: 9, to: 12 },
+  { k: '12', name: '午后', from: 12, to: 15 }, { k: '15', name: '下午', from: 15, to: 18 },
+  { k: '18', name: '傍晚', from: 18, to: 21 }, { k: '21', name: '夜间', from: 21, to: 24 }
 ];
 let heatPlayed = false;
 function renderHeatmap() {
@@ -4731,10 +4746,12 @@ function renderHeatmap() {
     html += '<div class="heat-lb">周' + w + '</div>';
     HEAT_SLOTS.forEach(function (t, si) {
       const n = grid[wi + '-' + si] || 0;
-      const a = max ? Math.min(0.92, 0.1 + (n / max) * 0.75) : 0;
+      const lv = (max && n) ? Math.max(1, Math.ceil((n / max) * 3)) : 0;
+      const a = [0, 0.22, 0.5, 0.88][lv];
       const hot = max && n === max ? ' hot' : '';
       const idx = wi * HEAT_SLOTS.length + si;
-      html += '<div class="heat-cell' + hot + (animate ? ' heat-anim' : '') + '" style="--i:' + idx + ';background:rgba(240,163,62,' + a.toFixed(2) + ');" title="周' + w + ' ' + t.k + '：中断 ' + n + ' 次">' + (n || '') + '</div>';
+      const bg = a ? ('background:rgba(240,163,62,' + a.toFixed(2) + ');') : '';
+      html += '<div class="heat-cell' + hot + (animate ? ' heat-anim' : '') + '" style="--i:' + idx + ';' + bg + '" title="周' + w + ' ' + t.k + '–' + pad2(t.to) + ' 点：中断 ' + n + ' 次">' + (n || '') + '</div>';
     });
   });
   wrap.innerHTML = html;
@@ -4742,7 +4759,7 @@ function renderHeatmap() {
   if (!hint) return;
   if (!top) { hint.textContent = '还没有中断记录。保持这个节奏。'; return; }
   const tw = Number(top.split('-')[0]), ts = Number(top.split('-')[1]);
-  hint.textContent = '最容易断的是 周' + wds[tw] + ' ' + HEAT_SLOTS[ts].k + '间（' + HEAT_SLOTS[ts].from + '–' + HEAT_SLOTS[ts].to + ' 点），共 ' + max + ' 次。这个点可以把单段缩到 20 分钟，或在开始前先清一次通知。';
+  hint.textContent = '最容易断的是 周' + wds[tw] + ' ' + HEAT_SLOTS[ts].name + '（' + HEAT_SLOTS[ts].from + '–' + HEAT_SLOTS[ts].to + ' 点），共 ' + max + ' 次。这个点可以把单段缩到 20 分钟，或在开始前先清一次通知。';
 }
 
 function exportDigest() {
@@ -4934,7 +4951,7 @@ function renderStats() {
         splitLine: { lineStyle: { color: CH.split, type: 'dashed' } }
       },
       series: [{
-        type: 'bar', barMaxWidth: 22,
+        type: 'bar', barWidth: '46%', barMaxWidth: 34,
         itemStyle: { color: CH.done },
         data: buckets.map(function (v) { return Math.round(v); })
       }]
