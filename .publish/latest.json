@@ -1,7 +1,7 @@
 {
-  "version": "v48.9",
-  "url": "https://aka.doubaocdn.com/s/SRPHsr3Z8b",
-  "sha1": "f934347985d0bfa7adc019d7138f437ec30a4fe2",
-  "bytes": 562987,
-  "note": "评审落地：手机隐藏 ⌘K，底栏改实色，日志去重复文案，热力改 8 段分级"
+  "version": "v49",
+  "url": "https://aka.doubaocdn.com/s/6sSbUEtGEF",
+  "sha1": "46ac8bd6b727ea54ae85ee2eccfeb93c0d7bd6b5",
+  "bytes": 571985,
+  "note": "图表改本地 canvas 不再依赖 CDN；字体栈补 Noto Serif SC；间距 16/32/44 三档；日志时间轴做实；矮屏首屏露出暂停/放弃"
 }
