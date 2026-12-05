@@ -1,4 +1,4 @@
-<!-- 远星航程 v48.9，单文件专注计时器，打开即用，数据存本地 -->
+<!-- 远星航程 v49，单文件专注计时器，打开即用，数据存本地 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -30,8 +30,8 @@
   --chart-2:#3E7590;
   --title-color:#F0A33E;
   --title-rgb:240,163,62;
-  --font-serif:"Noto Serif CJK SC","Source Han Serif SC","Songti SC","Noto Serif",serif;
-  --font-sans:"Noto Sans CJK SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --font-serif:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","Noto Serif",serif;
+  --font-sans:"Noto Sans SC","Noto Sans CJK SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
   --font-mono:ui-monospace,"SFMono-Regular","DejaVu Sans Mono","Menlo","Consolas",monospace;
   --pad:18px;
 }
@@ -329,7 +329,7 @@ body::-webkit-scrollbar-thumb:hover{background:rgba(240,163,62,.42);border:2px s
 .resume-row .resume-key{flex:none;font-size:11px;letter-spacing:.02em;color:var(--title-color,var(--beacon))}
 .resume-row .resume-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .resume-row .mini-btn{flex:none;min-width:0;min-height:32px;padding:0 2px;color:var(--title-color,var(--beacon));font-size:12px}
-.week-check{margin:18px 0 2px;padding:14px 2px 16px;border-top:1px solid rgba(240,163,62,.14);
+.week-check{margin:44px 0 4px;padding:14px 2px 16px;border-top:1px solid rgba(240,163,62,.14);
   border-bottom:1px solid rgba(30,55,72,.55)}
 .week-check-hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .week-check-hd h2{margin:0;font-family:var(--font-serif);font-size:17px;font-weight:600;letter-spacing:.04em}
@@ -502,7 +502,7 @@ body::-webkit-scrollbar-thumb:hover{background:rgba(240,163,62,.42);border:2px s
 .stat .v.accent{color:var(--beacon)}
 
 /* ---------- 通用面板 ---------- */
-.panel{border:1px solid var(--steel);background:var(--hull);margin-top:22px}
+.panel{border:1px solid var(--steel);background:var(--hull);margin-top:32px}
 .panel-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:15px 16px;border-bottom:1px solid var(--steel-soft)}
 .panel-hd h2{font-size:15px;letter-spacing:.05em}
@@ -553,7 +553,8 @@ body::-webkit-scrollbar-thumb:hover{background:rgba(240,163,62,.42);border:2px s
 .log-day{padding:14px 16px 6px;border-bottom:1px solid var(--steel-soft)}
 .log-day-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
   font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;color:var(--dust)}
-.log-day-hd .sum{color:var(--beacon)}
+.log-day-hd .sum{color:var(--beacon);white-space:nowrap}
+@media (max-width:359px){.log-day-hd .wd{display:none}}
 .log-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:6px 12px;align-items:start;
   padding:11px 0;border-bottom:1px dashed rgba(30,55,72,.55)}
 .log-row:last-child{border-bottom:0}
@@ -582,30 +583,34 @@ body::-webkit-scrollbar-thumb:hover{background:rgba(240,163,62,.42);border:2px s
 /* 航段按时间轴排：一条竖轨串起每天，段落在轨上落点 */
 #logList{position:relative}
 #logList:has(.log-day)::before{content:"";position:absolute;left:10px;top:26px;bottom:20px;
-  width:1px;background:linear-gradient(180deg,rgba(240,163,62,.30),rgba(131,153,172,.26) 22%,rgba(131,153,172,.10))}
+  width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(240,163,62,.52),rgba(131,153,172,.34) 26%,rgba(131,153,172,.16))}
 .log-day{padding:14px 16px 6px 32px;border-bottom:0;position:relative}
 .log-day + .log-day{margin-top:6px}
-.log-day-hd{position:relative}
-.log-day-hd::before{content:"";position:absolute;left:-26px;top:5px;width:9px;height:9px;border-radius:50%;
-  background:var(--void);border:1px solid rgba(240,163,62,.55)}
+.log-day-hd{position:relative;font-size:12px;letter-spacing:.06em}
+.log-day-hd::before{content:"";position:absolute;left:-27px;top:3px;width:10px;height:10px;border-radius:50%;
+  background:rgba(240,163,62,.22);border:1px solid rgba(240,163,62,.72);box-shadow:0 0 0 3px var(--hull)}
 .log-day-hd::after{content:"";position:absolute;left:-43px;right:0;top:19px;height:1px;
   background:linear-gradient(90deg,rgba(131,153,172,.22),rgba(131,153,172,0))}
 .log-main{min-width:0}
 .log-row{position:relative}
-.log-row::before{content:"";position:absolute;left:-24.5px;top:50%;margin-top:-3px;width:6px;height:6px;
-  border-radius:50%;background:var(--void);border:1px solid rgba(131,153,172,.55);transition:.2s linear}
+.log-row::before{content:"";position:absolute;left:-24.5px;top:50%;margin-top:-3.5px;width:7px;height:7px;
+  border-radius:50%;background:rgba(131,153,172,.55);box-shadow:0 0 0 3px var(--hull);transition:.2s linear}
+@media (max-width:699px){.log-row::before{top:19px;margin-top:-3.5px}}
+.log-row:has(.is-abort)::before{background:rgba(180,86,63,.9)}
 .log-row[data-card]::before{background:rgba(240,163,62,.75);border-color:rgba(240,163,62,.85)}
 .log-row[data-card]:hover::before{background:var(--beacon)}
 .log-row[data-card]{border-radius:0;margin:0 -8px 0 0;padding-left:0;padding-right:8px}
 
 /* ---------- 统计 ---------- */
-.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--steel-soft);margin-top:22px;border:1px solid var(--steel-soft)}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--steel-soft);margin-top:32px;border:1px solid var(--steel-soft)}
 @media (min-width:560px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
 @media (min-width:900px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
-.chart-card{border:1px solid var(--steel);background:var(--hull);margin-top:16px}
+.chart-card{border:1px solid var(--steel);background:var(--hull);margin-top:32px}
+.chart-card + .chart-card{margin-top:16px}
 .chart-card .panel-hd{padding:13px 16px}
 .chart-card .panel-hd .hint{max-width:26em;text-align:right}
-.chart{width:100%;height:224px;padding:4px 6px}
+.chart{position:relative;width:100%;height:224px;padding:4px 6px}
+.chart-tip{position:absolute;display:none;pointer-events:none;background:#0D1A24;border:1px solid #1E3748;border-radius:8px;padding:6px 8px;font-size:11px;line-height:1.55;color:#E9F1F7;white-space:nowrap;z-index:3}
 .chart-tall{height:248px}
 .chart-fallback{padding:2px 0;font-size:12.5px;line-height:1.9;color:var(--dust-dim)}
 .chart.is-empty{height:auto;padding:20px 16px 24px}
@@ -914,7 +919,9 @@ body.is-reveal .stat-row{animation:panel-fade .44s .18s var(--e-out) both}
 .scope-hair{inset:8px;border-radius:4px;border-color:rgba(var(--title-rgb,233,241,247),.09)}
 .stats-grid{gap:12px;background:none}
 .stat{background:rgba(13,26,36,.55);border-radius:12px;padding:16px 14px}
-.chart-card,.panel,.set-group{margin-top:18px}
+.panel{margin-top:32px}
+.set-group{margin-top:22px}
+.chart-card{margin-top:32px}
 .btn{min-height:46px;padding:0 22px;border-radius:999px;border:0;
   background:rgba(30,55,72,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 .btn-primary{border-radius:0;color:#1A1105;
@@ -1370,6 +1377,16 @@ html.is-vt .view.is-active{animation:none}
 @media (max-width:899px){
   .status-island{border:0;background:none;padding:0;min-height:0;box-shadow:none}
   .deck-toggle{border:0;background:none;padding:0 2px}
+}
+/* v49：矮屏（高 ≤640）压缩首屏，保证暂停/放弃落在底栏之上 */
+@media (max-height:640px){
+  .console{padding-top:14px;padding-bottom:14px}
+  body:has(#abortBtn:not([hidden])) .deck{min-height:190px;flex:0 0 190px}
+  body:has(#abortBtn:not([hidden])) .dial-plan,
+  body:has(#abortBtn:not([hidden])) .title-strip,
+  body:has(#abortBtn:not([hidden])) .daily-row,
+  body:has(#abortBtn:not([hidden])) .ambient-row,
+  body:has(#abortBtn:not([hidden])) .resume-row{display:none}
 }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -4205,7 +4222,7 @@ function renderLog() {
     const parts = k.split('-').map(Number);
     const ts = new Date(parts[0], parts[1] - 1, parts[2]);
     let out = '<div class="log-day"><div class="log-day-hd"><span>' +
-      dateCN(ts) + ' ' + weekdayCN(ts) + '，' + items.length + ' 段</span>' +
+      dateCN(ts) + '<span class="wd"> ' + weekdayCN(ts) + '</span>，' + items.length + ' 段</span>' +
       '<span class="sum">+' + Math.floor(sumSec / 60) + ' ly</span></div>';
     items.forEach(function (s) {
       const planMin = Math.round((s.plannedSec || 0) / 60);
@@ -4235,13 +4252,7 @@ function renderLog() {
 
 /* ---------- 统计 ---------- */
 let charts = {};
-let echartsPromise = null;
 const CDN_MIRRORS = {
-  echarts: [
-    'https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js',
-    'https://registry.npmmirror.com/echarts/5.5.1/files/dist/echarts.min.js',
-    'https://unpkg.com/echarts@5.5.1/dist/echarts.min.js'
-  ],
   supabase: [
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
     'https://registry.npmmirror.com/@supabase/supabase-js/2/files/dist/umd/supabase.js',
@@ -4276,19 +4287,230 @@ function loadScriptFromMirrors(list, check) {
   });
 }
 
-function loadEcharts() {
-  if (window.echarts) return Promise.resolve();
-  if (echartsPromise) return echartsPromise;
-  echartsPromise = loadScriptFromMirrors(CDN_MIRRORS.echarts, function () { return !!window.echarts; })
-    .then(function (ok) {
-      if (!ok) { echartsPromise = null; throw new Error('echarts load failed'); }
-    });
-  return echartsPromise;
-}
 const CH = {
   text: '#8399AC', dim: '#5C7183', line: '#2A4459', split: 'rgba(30,55,72,.55)',
   done: '#F0A33E', abort: '#B4563F', mono: 'ui-monospace, SFMono-Regular, Menlo, monospace'
 };
+/* ---------- 本地图表：只画用到的柱状图与环形图，不再依赖 CDN ---------- */
+(function () {
+  const SANS = '"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+  const MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+  function chooseStep(maxV) {
+    const p = Math.pow(10, Math.floor(Math.log10(Math.max(1, maxV)))) / 10;
+    const mult = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20];
+    let best = 10 * p, bestScore = 99;
+    mult.forEach(function (m) {
+      const st = m * p;
+      const cnt = Math.ceil(maxV / st);
+      if (cnt < 4 || cnt > 6) return;
+      const score = Math.abs(cnt - 4.5);
+      if (score < bestScore) { bestScore = score; best = st; }
+    });
+    return best;
+  }
+  function Chart(el) {
+    this.el = el;
+    this.opt = null;
+    this.hover = -1;
+    this.box = null;
+    this.canvas = document.createElement('canvas');
+    this.canvas.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;';
+    el.appendChild(this.canvas);
+    this.tip = document.createElement('div');
+    this.tip.className = 'chart-tip';
+    el.appendChild(this.tip);
+    this.onMove = this.move.bind(this);
+    this.onLeave = function () {
+      if (this.hover !== -1) { this.hover = -1; this.draw(); }
+      this.tip.style.display = 'none';
+    }.bind(this);
+    this.canvas.addEventListener('mousemove', this.onMove);
+    this.canvas.addEventListener('mouseleave', this.onLeave);
+    if (window.ResizeObserver) {
+      this.ro = new ResizeObserver(function () { this.draw(); }.bind(this));
+      this.ro.observe(el);
+    }
+  }
+  Chart.prototype.dispose = function () {
+    if (this.ro) this.ro.disconnect();
+    this.canvas.removeEventListener('mousemove', this.onMove);
+    this.canvas.removeEventListener('mouseleave', this.onLeave);
+    this.el.innerHTML = '';
+  };
+  Chart.prototype.resize = function () { this.draw(); };
+  Chart.prototype.setOption = function (o) { this.opt = o; this.draw(); };
+  Chart.prototype.move = function (e) {
+    if (!this.box || !this.opt) return;
+    const r = this.canvas.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    const b = this.box;
+    let idx = -1;
+    if (x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) {
+      idx = Math.floor((x - b.left) / b.bw);
+      if (idx < 0 || idx >= b.n) idx = -1;
+    }
+    if (idx !== this.hover) {
+      this.hover = idx;
+      this.draw();
+    }
+    if (idx === -1) { this.tip.style.display = 'none'; return; }
+    const cats = this.opt.xAxis && this.opt.xAxis.data || [];
+    let html = '<b>' + cats[idx] + '</b>';
+    this.opt.series.forEach(function (s) {
+      if (s.type !== 'bar' || !s.data[idx]) return;
+      html += '<br>' + s.name + ' ' + Math.round(s.data[idx]) + ' min';
+    });
+    this.tip.innerHTML = html;
+    this.tip.style.display = 'block';
+    const tw = this.tip.offsetWidth;
+    let left = x + 12;
+    if (left + tw > r.width - 4) left = Math.max(4, x - tw - 12);
+    this.tip.style.left = left + 'px';
+    this.tip.style.top = Math.max(4, y - 34) + 'px';
+  };
+  Chart.prototype.draw = function () {
+    if (!this.opt) return;
+    const w = this.el.clientWidth, h = this.el.clientHeight;
+    if (!w || !h) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cv = this.canvas;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const s0 = this.opt.series && this.opt.series[0];
+    if (!s0) return;
+    if (s0.type === 'pie') this.drawPie(ctx, w, h);
+    else this.drawBars(ctx, w, h);
+  };
+  Chart.prototype.drawBars = function (ctx, w, h) {
+    const o = this.opt, g = o.grid || {};
+    const series = o.series.filter(function (s) { return s.type === 'bar'; });
+    const cats = (o.xAxis && o.xAxis.data) || [];
+    const n = cats.length;
+    if (!n) return;
+    const tot = cats.map(function (_, i) {
+      return series.reduce(function (a, s) { return a + (s.data[i] || 0); }, 0);
+    });
+    const maxV = Math.max.apply(null, tot.concat([1]));
+    const step = chooseStep(maxV);
+    const yMax = Math.ceil(maxV / step) * step;
+    const ticks = [];
+    for (let v = 0; v <= yMax + 0.5; v += step) ticks.push(v);
+    ctx.font = '10px ' + SANS;
+    let yw = 0;
+    ticks.forEach(function (t) { yw = Math.max(yw, ctx.measureText(String(Math.round(t))).width); });
+    const left = (g.left || 0) + yw + 8;
+    const right = w - (g.right || 0);
+    const top = (g.top || 0) + (o.yAxis && o.yAxis.name ? 22 : 12);
+    const bottom = h - (g.bottom || 0) - 18;
+    const plotH = bottom - top, plotW = right - left;
+    ctx.strokeStyle = '#2A4459'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(left, bottom + 0.5); ctx.lineTo(right, bottom + 0.5); ctx.stroke();
+    ctx.setLineDash([3, 3]);
+    ticks.forEach(function (t) {
+      const y = bottom - (t / yMax) * plotH;
+      ctx.strokeStyle = 'rgba(30,55,72,.55)';
+      ctx.beginPath(); ctx.moveTo(left, Math.round(y) + 0.5); ctx.lineTo(right, Math.round(y) + 0.5); ctx.stroke();
+      ctx.fillStyle = '#5C7183'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(Math.round(t)), left - 8, y);
+    });
+    ctx.setLineDash([]);
+    if (o.yAxis && o.yAxis.name) {
+      ctx.fillStyle = '#5C7183'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(o.yAxis.name, left - yw - 4, (g.top || 0) + 2);
+    }
+    const bw = plotW / n;
+    const barW = Math.min(bw * 0.78, series[0].barWidth ? (parseFloat(series[0].barWidth) / 100 * bw) : (series[0].barMaxWidth || bw * 0.78));
+    const every = (o.xAxis.axisLabel && o.xAxis.axisLabel.interval === 0) ? 1 : Math.ceil(n / 7);
+    this.box = { left: left, right: right, top: top, bottom: bottom, bw: bw, n: n };
+    cats.forEach(function (c, i) {
+      const cx = left + bw * i + bw / 2;
+      let acc = 0;
+      series.forEach(function (s) {
+        const v = s.data[i] || 0;
+        if (!v) return;
+        const bh = (v / yMax) * plotH;
+        const y = bottom - (acc / yMax) * plotH - bh;
+        const col = (s.itemStyle && s.itemStyle.color) || '#F0A33E';
+        ctx.fillStyle = (this.hover === i) ? col : col;
+        ctx.globalAlpha = (this.hover === -1 || this.hover === i) ? 1 : 0.55;
+        ctx.fillRect(Math.round(cx - barW / 2), Math.round(y), Math.round(barW), Math.round(bh));
+        ctx.globalAlpha = 1;
+        acc += v;
+      }, this);
+      if (i % every === 0) {
+        ctx.fillStyle = '#5C7183'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(c, cx, bottom + 6);
+      }
+    }, this);
+    if (o.legend && o.legend.show !== false) {
+      let lx = right;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const items = series.slice().reverse();
+      items.forEach(function (s) {
+        ctx.font = '11px ' + SANS;
+        const tw = ctx.measureText(s.name).width;
+        lx -= tw;
+        ctx.fillStyle = '#8399AC';
+        ctx.fillText(s.name, lx, (g.top || 0) + 4);
+        lx -= 14;
+        ctx.fillStyle = (s.itemStyle && s.itemStyle.color) || '#F0A33E';
+        ctx.fillRect(lx, (g.top || 0) - 1, 9, 9);
+        lx -= 12;
+      });
+    }
+  };
+  Chart.prototype.drawPie = function (ctx, w, h) {
+    const o = this.opt;
+    const data = o.series[0].data;
+    const total = data.reduce(function (a, d) { return a + (d.value || 0); }, 0) || 1;
+    const cx = w * 0.5, cy = h * 0.45;
+    const R = Math.min(w, h) / 2;
+    const r1 = R * 0.52, r2 = R * 0.72;
+    let ang = -Math.PI / 2;
+    data.forEach(function (d) {
+      if (!d.value) return;
+      const a = (d.value / total) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r2, ang, ang + a);
+      ctx.arc(cx, cy, r1, ang + a, ang, true);
+      ctx.closePath();
+      ctx.fillStyle = (d.itemStyle && d.itemStyle.color) || '#F0A33E';
+      ctx.fill();
+      ctx.strokeStyle = '#0A141D'; ctx.lineWidth = 2; ctx.stroke();
+      ang += a;
+    });
+    if (o.title) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#E9F1F7'; ctx.font = '30px ' + MONO;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(o.title.text, cx, cy - 2);
+      ctx.fillStyle = '#8399AC'; ctx.font = '11px ' + SANS;
+      ctx.fillText(o.title.subtext || '', cx, cy + 20);
+    }
+    if (o.legend && o.legend.show !== false) {
+      ctx.font = '11px ' + SANS; ctx.textBaseline = 'middle';
+      const items = data.map(function (d) {
+        return { name: d.name, color: (d.itemStyle && d.itemStyle.color) || '#F0A33E' };
+      });
+      let tw = 0;
+      items.forEach(function (it) { tw += 9 + 6 + ctx.measureText(it.name).width + 16; });
+      let lx = (w - tw) / 2 + 8;
+      items.forEach(function (it) {
+        ctx.fillStyle = it.color;
+        ctx.fillRect(lx - 8, h - 16, 9, 9);
+        ctx.fillStyle = '#8399AC'; ctx.textAlign = 'left';
+        ctx.fillText(it.name, lx + 5, h - 11);
+        lx += 9 + 6 + ctx.measureText(it.name).width + 16;
+      });
+    }
+  };
+  window.echarts = {
+    init: function (el) { return new Chart(el); }
+  };
+})();
+
 
 function chartTip() {
   return {
@@ -4303,12 +4525,6 @@ function setChartEmpty(el, text) {
   el.dataset.fb = '1';
   el.classList.add('is-empty');
   el.innerHTML = '<div class="chart-fallback">' + text + '</div>';
-}
-
-function showChartFallback() {
-  ['chartDaily', 'chartHour', 'chartRate'].forEach(function (id) {
-    setChartEmpty($('#' + id), '图表组件未能加载（可能处于离线状态）。航段明细可以在「日志」页查看。');
-  });
 }
 
 function weeklySummary() {
@@ -4844,18 +5060,6 @@ function renderStats() {
     return;
   }
 
-  if (!window.echarts) {
-    if (navigator.onLine === false) { showChartFallback(); return; }
-    ['chartDaily', 'chartHour', 'chartRate'].forEach(function (id) {
-      setChartEmpty($('#' + id), '图表加载中…');
-    });
-    loadEcharts().then(function () {
-      const active = document.querySelector('.view.is-active');
-      if (active && active.id === 'view-stats') renderStats();
-    }).catch(function () { showChartFallback(); });
-    return;
-  }
-
   /* 近 14 天 */
   const dayKeys = [];
   for (let i = 13; i >= 0; i--) {
@@ -5307,6 +5511,7 @@ function cancelCloudPush() {
 
 function loadCloudSdk(cb) {
   if (window.supabase && window.supabase.createClient) return cb(true);
+  if (navigator.onLine === false) { if (cb) cb(false); return; }
   loadScriptFromMirrors(CDN_MIRRORS.supabase, function () {
     return !!(window.supabase && window.supabase.createClient);
   }).then(function (ok) {
