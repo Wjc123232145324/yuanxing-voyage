@@ -19,30 +19,30 @@ jobs:
         id: m
         run: |
           set -euo pipefail
-          url=$(jq -r .url .publish/latest.json)
-          sha=$(jq -r .sha1 .publish/latest.json)
-          ver=$(jq -r .version .publish/latest.json)
-          test -n "$url" && test -n "$sha" && test -n "$ver"
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "ver=$ver" >> "$GITHUB_OUTPUT"
+          url=$(grep -E '^url=' .publish/latest.json | cut -d= -f2-)
+          sha=$(grep -E '^sha1=' .publish/latest.json | cut -d= -f2-)
+          ver=$(grep -E '^version=' .publish/latest.json | cut -d= -f2-)
+          test -n $url
+          test -n $sha
+          test -n $ver
+          echo url=$url >> $GITHUB_OUTPUT
+          echo sha=$sha >> $GITHUB_OUTPUT
+          echo ver=$ver >> $GITHUB_OUTPUT
       - name: fetch and verify
         run: |
           set -euo pipefail
-          # CDN 刚上传时可能还没生效，重试到文件就绪为止（含 404/5xx）
-          curl -fsSL --retry 8 --retry-delay 6 --retry-all-errors --retry-max-time 120 \
-            "${{ steps.m.outputs.url }}" -o /tmp/next.html
-          echo "${{ steps.m.outputs.sha }}  /tmp/next.html" | sha1sum -c -
+          curl -fsSL --retry 8 --retry-delay 6 --retry-all-errors --retry-max-time 120 ${{ steps.m.outputs.url }} -o /tmp/next.html
+          echo ${{ steps.m.outputs.sha }}  /tmp/next.html | sha1sum -c -
       - name: replace and push
         run: |
           set -euo pipefail
-          cp /tmp/next.html "远星航程.html"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "远星航程.html"
+          cp /tmp/next.html 远星航程.html
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add 远星航程.html
           if git diff --cached --quiet; then
-            echo "no content change"
+            echo no content change
             exit 0
           fi
-          git commit -m "Publish ${{ steps.m.outputs.ver }}"
+          git commit -m Publish-${{ steps.m.outputs.ver }}
           git push
