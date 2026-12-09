@@ -1227,15 +1227,27 @@ body.theme-cb{--beacon:#58B6E0;--beacon-deep:#1D5D78;--flare:#D97AB2}
 .ship-bar::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 0 3.85%,rgba(220,232,240,.30) 3.85% 4%,transparent 4% 11.85%,rgba(220,232,240,.30) 11.85% 12%,transparent 12% 23.85%,rgba(220,232,240,.30) 23.85% 24%,transparent 24% 49.85%,rgba(220,232,240,.30) 49.85% 50%,transparent 50%)}
 .ship-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#8A5A1C,#F0A33E);
   box-shadow:0 0 10px rgba(240,163,62,.4);transition:width .4s cubic-bezier(.22,1,.36,1)}
-.ship-tiers{display:flex;gap:6px;padding:0 2px;overflow-x:auto;scrollbar-width:none}
-.ship-tiers::-webkit-scrollbar{display:none}
-.ship-tier{flex:none;display:flex;flex-direction:column;gap:2px;padding:6px 9px;border-radius:8px;border:1px solid rgba(30,55,72,.7);line-height:1.25;
-  color:var(--dust-dim);font-size:11px;white-space:nowrap}
+.ship-now{display:flex;align-items:center;gap:14px}
+.ship-copy{flex:1;min-width:0}
+.ship-preview{flex:none;width:196px;height:112px;border-radius:10px;border:1px solid rgba(30,55,72,.7);
+  background:radial-gradient(130% 120% at 32% 46%,rgba(26,52,68,.6),rgba(5,10,16,.92))}
+.ship-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 2px}
+.ship-tier{display:flex;flex-direction:column;gap:3px;padding:6px 8px 7px;border-radius:9px;border:1px solid rgba(30,55,72,.7);line-height:1.25;
+  color:var(--dust-dim);font-size:11px;min-width:0}
+.ship-tier canvas{display:block;width:100%;height:58px;border-radius:6px;
+  background:radial-gradient(120% 120% at 30% 45%,rgba(20,40,53,.5),rgba(5,10,16,.8))}
+.ship-tier .tier-txt{display:flex;align-items:baseline;justify-content:space-between;gap:4px;white-space:nowrap}
 .ship-tier.is-on{color:var(--beacon);border-color:rgba(240,163,62,.4);background:rgba(240,163,62,.07)}
-.ship-tier.is-now{color:var(--void);background:var(--beacon);border-color:var(--beacon);font-weight:600}
-.ship-tier b{font-weight:500}
+.ship-tier.is-now{color:var(--beacon);border-color:var(--beacon);background:rgba(240,163,62,.12);font-weight:600}
+.ship-tier b{font-weight:500;overflow:hidden;text-overflow:ellipsis}
 .ship-tier i{font-style:normal;font-size:10px;letter-spacing:.02em;opacity:.6}
 .ship-tier.is-now i{opacity:.85}
+.ship-tier.is-on canvas{background:radial-gradient(120% 120% at 30% 45%,rgba(36,62,78,.6),rgba(6,12,18,.85))}
+@media (max-width:420px){
+  .ship-tiers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ship-preview{width:122px;height:76px}
+  .ship-tier canvas{height:46px}
+}
 .title-strip{display:flex;align-items:center;gap:12px;margin:12px 2px 0;padding:11px 2px 12px;
   border-top:1px solid rgba(30,55,72,.55);border-bottom:1px solid rgba(30,55,72,.55)}
 .title-copy{flex:1;min-width:0}
@@ -1921,8 +1933,11 @@ html.is-vt .view.is-active{animation:none}
           <span class="hint" id="shipNext">再飞 120 分钟升级</span>
         </div>
         <div class="ship-now">
-          <div class="ship-name" id="shipName">探针舰 <span class="mono">Lv.1</span></div>
-          <div class="ship-sub" id="shipSub">尖首探针，单引擎，能飞就行。</div>
+          <div class="ship-copy">
+            <div class="ship-name" id="shipName">探针舰 <span class="mono">Lv.1</span></div>
+            <div class="ship-sub" id="shipSub">细长探针，单引擎，两根天线，能飞就行。</div>
+          </div>
+          <canvas class="ship-preview" id="shipPreview" aria-hidden="true"></canvas>
         </div>
         <div class="ship-bar"><i id="shipBar" style="width:0%"></i></div>
         <div class="ship-tiers" id="shipTiers"></div>
@@ -3428,12 +3443,12 @@ function starKind(session) {
 
 /* ---------- 舰体升级 ---------- */
 const SHIP_TIERS = [
-  { lv: 1, name: '探针舰', need: 0,    sub: '尖首探针，单引擎，能飞就行。' },
-  { lv: 2, name: '巡航舰', need: 120,  sub: '后掠双翼展开，尾焰更稳，长途不飘。' },
-  { lv: 3, name: '星轨舰', need: 360,  sub: '加装环轨护罩，舷窗开始有星轨反光。' },
-  { lv: 4, name: '破晓舰', need: 720,  sub: '能量核心点亮，舰身出现琥珀呼吸光。' },
-  { lv: 5, name: '深空舰', need: 1500, sub: '三重引擎上线，侧舷挂载深空探测舱。' },
-  { lv: 6, name: '远星级', need: 3000, sub: '外层轨道环展开，整舰进入远星航行形态。' }
+  { lv: 1, name: '探针舰', need: 0,    sub: '细长探针，单引擎，两根天线，能飞就行。' },
+  { lv: 2, name: '巡航舰', need: 120,  sub: '后掠双翼展开，双引擎并列，长途不飘。' },
+  { lv: 3, name: '星轨舰', need: 360,  sub: '三角翼加宽，环轨护罩绕身，三引擎点火。' },
+  { lv: 4, name: '破晓舰', need: 720,  sub: '前掠翼、舰桥塔与能量核心，四引擎推进。' },
+  { lv: 5, name: '深空舰', need: 1500, sub: '舰身加长，双层翼与侧舷探测舱，五引擎。' },
+  { lv: 6, name: '远星级', need: 3000, sub: '外层轨道环展开，六引擎齐燃，远星航行形态。' }
 ];
 /* ---------- 船长称号 ---------- */
 const TITLE_TIERS = [
@@ -3867,6 +3882,22 @@ function shipState() {
   const frac = next ? clamp((min - cur.need) / (next.need - cur.need), 0, 1) : 1;
   return { lv: cur.lv, cur: cur, next: next, frac: frac, min: min };
 }
+/* 舰体静帧缩略图：与航行实景同一套 paintShip */
+function paintShipThumb(cv, lv) {
+  const cw = cv.clientWidth, ch = cv.clientHeight;
+  if (!cw || !ch) return;
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) {
+    cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+  }
+  const c = cv.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, cw, ch);
+  const span = lv >= 5 ? 0.62 : 0.50;
+  const L = Math.min(cw * 0.48, ch * 0.9 / span);
+  c.translate(cw * 0.55, ch * 0.5);
+  paintShip(c, L, lv, { t: 0.6, cruise: false, spd: 1, trs: [240, 163, 62] });
+}
 function renderShipPanel() {
   const st = shipState();
   window.__shipLv = st.lv;
@@ -3879,8 +3910,14 @@ function renderShipPanel() {
   if (barEl) barEl.style.width = (st.frac * 100).toFixed(1) + '%';
   if (tiersEl) tiersEl.innerHTML = SHIP_TIERS.map(function (t) {
     return '<span class="ship-tier' + (st.lv >= t.lv ? ' is-on' : '') + (st.lv === t.lv ? ' is-now' : '') + '">' +
-      '<b>' + t.name + '</b><i>' + (t.need ? Math.round(t.need / 60) + ' 小时' : '起点') + '</i></span>';
+      '<canvas data-lv="' + t.lv + '" aria-hidden="true"></canvas>' +
+      '<span class="tier-txt"><b>' + t.name + '</b><i>' + (t.need ? Math.round(t.need / 60) + ' 小时' : '起点') + '</i></span></span>';
   }).join('');
+  requestAnimationFrame(function () {
+    const pv = $('#shipPreview');
+    if (pv) paintShipThumb(pv, st.lv);
+    if (tiersEl) tiersEl.querySelectorAll('canvas[data-lv]').forEach(function (c) { paintShipThumb(c, +c.dataset.lv); });
+  });
   const tag = $('#shipTag'), tagText = $('#shipTagText');
   if (tag && tagText) {
     tagText.textContent = st.cur.name + ' Lv.' + st.lv;
@@ -8476,6 +8513,295 @@ function playIntro() {
 }
 
 
+/* ---------- 六级舰体造型：轮廓、引擎数、翼型与配色逐级不同 ---------- */
+const SHIP_ACCENT = [null,
+  [131,153,172],   // Lv.1 探针舰：钢灰
+  [240,163,62],    // Lv.2 巡航舰：琥珀
+  [111,208,224],   // Lv.3 星轨舰：青
+  [255,208,138],   // Lv.4 破晓舰：金
+  [111,178,255],   // Lv.5 深空舰：蓝
+  [255,241,214]    // Lv.6 远星级：白金
+];
+/* 舰体上半轮廓，x 从舰首到舰尾递减，y 为半高（单位：舰长 L），下半自动镜像 */
+const SHIP_HULL = [null,
+  [[0.52,0],[0.36,-0.026],[0.12,-0.040],[-0.08,-0.042],[-0.28,-0.048],[-0.44,-0.042],[-0.50,-0.026]],
+  [[0.52,0],[0.38,-0.032],[0.16,-0.048],[-0.06,-0.056],[-0.20,-0.084],[-0.40,-0.080],[-0.48,-0.056],[-0.50,-0.036]],
+  [[0.54,0],[0.40,-0.036],[0.20,-0.060],[0.02,-0.066],[-0.10,-0.098],[-0.34,-0.102],[-0.46,-0.078],[-0.52,-0.048]],
+  [[0.50,-0.014],[0.44,-0.048],[0.24,-0.070],[0.04,-0.072],[-0.08,-0.110],[-0.32,-0.118],[-0.46,-0.094],[-0.54,-0.060]],
+  [[0.56,0],[0.46,-0.042],[0.30,-0.074],[0.10,-0.082],[-0.04,-0.124],[-0.30,-0.132],[-0.48,-0.104],[-0.56,-0.066]],
+  [[0.60,0],[0.50,-0.048],[0.34,-0.088],[0.12,-0.098],[-0.02,-0.146],[-0.30,-0.158],[-0.50,-0.124],[-0.60,-0.076]]
+];
+const SHIP_WINGS = [null, null,
+  [[-0.10,0.052],[-0.30,0.168],[-0.45,0.134],[-0.34,0.058],[-0.14,0.054]],   // 后掠翼
+  [[0.00,0.060],[-0.24,0.232],[-0.47,0.200],[-0.40,0.072],[-0.10,0.064]],    // 三角翼
+  [[-0.22,0.072],[-0.04,0.198],[0.11,0.176],[-0.02,0.086],[-0.16,0.080]],    // 前掠翼
+  [[-0.06,0.078],[-0.34,0.262],[-0.53,0.224],[-0.44,0.092],[-0.12,0.084]],   // 大后掠
+  [[-0.02,0.092],[-0.34,0.296],[-0.59,0.256],[-0.48,0.112],[-0.10,0.100]]    // 巨翼
+];
+const SHIP_WINGS2 = [null, null, null, null, null,
+  [[-0.14,0.084],[-0.30,0.152],[-0.41,0.136],[-0.36,0.090]],
+  [[-0.10,0.100],[-0.30,0.180],[-0.45,0.160],[-0.38,0.110]]
+];
+function paintShip(ctx, L, lv, o) {
+  o = o || {};
+  lv = Math.min(6, Math.max(1, lv | 0));
+  const t = o.t || 0, cruise = !!o.cruise, spd = o.spd || 1;
+  const acc = SHIP_ACCENT[lv], accS = acc.join(',');
+  const hull = SHIP_HULL[lv];
+  const tailPt = hull[hull.length - 1];
+  const tailX = tailPt[0] * L, tailH = Math.abs(tailPt[1]) * L;
+  const ys = [];
+  if (lv === 1) ys.push(0);
+  else for (let i = 0; i < lv; i++) ys.push(((i / (lv - 1)) * 2 - 1) * tailH * 0.74);
+  const k = Math.min(1, Math.max(0, (spd - 1) / 4.2));
+  const flick = 0.72 + Math.sin(t * (cruise ? 12.4 : 9.1)) * 0.1 + Math.sin(t * 15.3) * 0.06;
+  const trs = (o.trs || [240,163,62]).join(',');
+
+  // 引擎辉光
+  const gR = L * (cruise ? 0.26 + spd * 0.019 : 0.24) * flick * (1 + (lv - 1) * 0.06);
+  const rg = ctx.createRadialGradient(tailX, 0, 0, tailX, 0, gR);
+  rg.addColorStop(0, 'rgba(255,197,120,.55)');
+  rg.addColorStop(0.35, 'rgba(' + trs + ',.22)');
+  rg.addColorStop(1, 'rgba(' + trs + ',0)');
+  ctx.fillStyle = rg;
+  ctx.beginPath(); ctx.arc(tailX, 0, gR, 0, 6.2832); ctx.fill();
+
+  const cR = gR * 0.4;
+  const cg = ctx.createRadialGradient(tailX, 0, 0, tailX, 0, cR);
+  cg.addColorStop(0, cruise ? 'rgba(255,238,204,.8)' : 'rgba(255,226,182,.42)');
+  cg.addColorStop(1, 'rgba(255,190,110,0)');
+  ctx.fillStyle = cg;
+  ctx.beginPath(); ctx.arc(tailX, 0, cR, 0, 6.2832); ctx.fill();
+
+  // 尾焰：每个喷口一条
+  if (cruise || spd > 1.25) {
+    const len = L * (0.5 + k * 0.95) * (0.9 + Math.sin(t * 11.3) * 0.06) * (lv > 2 ? 0.9 : 1);
+    const wB = L * (0.042 + 0.028 * k) * (lv > 1 ? 0.8 : 1);
+    ys.forEach(function (y, i) {
+      const tipY = y + Math.sin(t * 17.4 + i) * L * 0.012 * (0.4 + k);
+      const x1 = tailX - len;
+      const tg = ctx.createLinearGradient(tailX, 0, x1, 0);
+      tg.addColorStop(0, 'rgba(255,214,150,' + (0.30 + 0.26 * k).toFixed(3) + ')');
+      tg.addColorStop(0.35, 'rgba(' + trs + ',' + (0.14 + 0.16 * k).toFixed(3) + ')');
+      tg.addColorStop(0.72, 'rgba(217,91,68,' + (0.05 + 0.07 * k).toFixed(3) + ')');
+      tg.addColorStop(1, 'rgba(' + trs + ',0)');
+      ctx.fillStyle = tg;
+      ctx.beginPath();
+      ctx.moveTo(tailX, y - wB);
+      ctx.quadraticCurveTo(tailX - len * 0.42, y - wB * 0.62, x1, tipY);
+      ctx.quadraticCurveTo(tailX - len * 0.42, y + wB * 0.62, tailX, y + wB);
+      ctx.closePath(); ctx.fill();
+      const len2 = len * 0.62;
+      const tg2 = ctx.createLinearGradient(tailX, 0, tailX - len2, 0);
+      tg2.addColorStop(0, 'rgba(255,246,228,' + (0.30 + 0.34 * k).toFixed(3) + ')');
+      tg2.addColorStop(0.6, 'rgba(255,216,160,' + (0.12 + 0.16 * k).toFixed(3) + ')');
+      tg2.addColorStop(1, 'rgba(255,200,130,0)');
+      ctx.fillStyle = tg2;
+      ctx.beginPath();
+      ctx.moveTo(tailX, y - wB * 0.42);
+      ctx.quadraticCurveTo(tailX - len2 * 0.45, y - wB * 0.26, tailX - len2, y + (tipY - y) * 0.6);
+      ctx.quadraticCurveTo(tailX - len2 * 0.45, y + wB * 0.26, tailX, y + wB * 0.42);
+      ctx.closePath(); ctx.fill();
+    });
+    const nR = L * (0.05 + 0.06 * k);
+    const ng = ctx.createRadialGradient(tailX, 0, 0, tailX, 0, nR);
+    ng.addColorStop(0, 'rgba(255,236,200,' + (0.34 + 0.3 * k).toFixed(3) + ')');
+    ng.addColorStop(1, 'rgba(255,196,120,0)');
+    ctx.fillStyle = ng;
+    ctx.beginPath(); ctx.arc(tailX, 0, nR, 0, 6.2832); ctx.fill();
+  }
+
+  // 探针天线：只有 Lv.1
+  if (lv === 1) {
+    ctx.strokeStyle = 'rgba(' + accS + ',.55)'; ctx.lineWidth = 1;
+    [-1, 1].forEach(function (sd) {
+      ctx.beginPath();
+      ctx.moveTo(L * 0.16, sd * L * 0.026);
+      ctx.lineTo(-L * 0.06, sd * L * 0.085);
+      ctx.stroke();
+    });
+  }
+
+  // 翼
+  const wing = function (pts, sd, a) {
+    ctx.beginPath();
+    pts.forEach(function (pt, i) {
+      const x = pt[0] * L, y = sd * pt[1] * L;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    });
+    ctx.closePath();
+    const wg = ctx.createLinearGradient(0, sd * L * 0.05, 0, sd * L * 0.26);
+    wg.addColorStop(0, 'rgba(34,66,84,.97)');
+    wg.addColorStop(0.55, 'rgba(17,36,48,.95)');
+    wg.addColorStop(1, 'rgba(' + accS + ',.16)');
+    ctx.fillStyle = wg; ctx.fill();
+    ctx.strokeStyle = 'rgba(' + accS + ',' + a + ')'; ctx.lineWidth = 1; ctx.stroke();
+    // 翼肋
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0] * L, sd * pts[0][1] * L);
+    ctx.lineTo(((pts[1][0] + pts[2][0]) / 2) * L, sd * ((pts[1][1] + pts[2][1]) / 2) * L * 0.94);
+    ctx.strokeStyle = 'rgba(' + accS + ',.16)'; ctx.stroke();
+  };
+  if (SHIP_WINGS[lv]) [-1, 1].forEach(function (sd) { wing(SHIP_WINGS[lv], sd, 0.36); });
+  if (SHIP_WINGS2[lv]) [-1, 1].forEach(function (sd) { wing(SHIP_WINGS2[lv], sd, 0.24); });
+
+  // 环轨护罩：Lv.3 起
+  if (lv >= 3) {
+    const a = 0.18 + Math.sin(t * 1.1) * 0.05;
+    ctx.save();
+    ctx.rotate(Math.sin(t * 0.45) * 0.06);
+    ctx.strokeStyle = 'rgba(' + accS + ',' + a.toFixed(3) + ')';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(0, 0, L * 0.60, L * 0.155, 0, 0, 6.2832); ctx.stroke();
+    ctx.restore();
+  }
+  // 外层轨道环 + 卫星：Lv.6
+  if (lv >= 6) {
+    ctx.save();
+    ctx.rotate(-t * 0.18);
+    ctx.strokeStyle = 'rgba(' + accS + ',.26)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(0, 0, L * 0.78, L * 0.205, 0, 0, 6.2832); ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+      const ang = t * 0.7 + i * 2.094;
+      ctx.fillStyle = 'rgba(' + accS + ',.9)';
+      ctx.beginPath(); ctx.arc(Math.cos(ang) * L * 0.78, Math.sin(ang) * L * 0.205, 1.5, 0, 6.2832); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 舰体
+  ctx.beginPath();
+  hull.forEach(function (pt, i) {
+    const x = pt[0] * L, y = pt[1] * L;
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  });
+  for (let i = hull.length - 1; i >= 0; i--) {
+    if (i === 0 && hull[i][1] === 0) continue;
+    ctx.lineTo(hull[i][0] * L, -hull[i][1] * L);
+  }
+  ctx.closePath();
+  const hg = ctx.createLinearGradient(0, -L * 0.14, 0, L * 0.14);
+  hg.addColorStop(0, lv >= 5 ? '#2E5567' : '#22414F');
+  hg.addColorStop(0.42, '#0D1D28');
+  hg.addColorStop(1, '#050D14');
+  ctx.fillStyle = hg; ctx.fill();
+  ctx.strokeStyle = 'rgba(' + accS + ',.40)'; ctx.lineWidth = 1; ctx.stroke();
+
+  // 顶缘迎光边
+  ctx.beginPath();
+  hull.forEach(function (pt, i) {
+    const x = pt[0] * L, y = pt[1] * L;
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  });
+  ctx.strokeStyle = 'rgba(' + accS + ',' + (lv >= 6 ? 0.95 : 0.7) + ')';
+  ctx.lineWidth = lv >= 6 ? 1.8 : 1.3; ctx.stroke();
+
+  // 装甲刻线：Lv.4 起
+  if (lv >= 4) {
+    ctx.strokeStyle = 'rgba(' + accS + ',.20)'; ctx.lineWidth = 1;
+    [-1, 1].forEach(function (sd) {
+      ctx.beginPath();
+      ctx.moveTo(L * 0.30, sd * L * 0.030);
+      ctx.lineTo(-L * 0.28, sd * L * 0.046);
+      ctx.stroke();
+    });
+  }
+
+  // 舰桥塔：Lv.4 起，越高越厚
+  if (lv >= 4) {
+    const bx = L * (lv >= 6 ? 0.10 : 0.14);
+    const bw = L * (0.060 + (lv - 4) * 0.022), bh = L * (0.030 + (lv - 4) * 0.009);
+    let by = 0;
+    for (let i = 1; i < hull.length; i++) {
+      const x0 = hull[i - 1][0], x1 = hull[i][0];
+      const ux = bx / L;
+      if (ux <= x0 && ux >= x1) {
+        const f = (x0 - ux) / ((x0 - x1) || 1);
+        by = (hull[i - 1][1] + (hull[i][1] - hull[i - 1][1]) * f) * L;
+        break;
+      }
+    }
+    ctx.beginPath();
+    ctx.moveTo(bx + bw * 0.5, by + L * 0.008);
+    ctx.lineTo(bx + bw * 0.5 - bw * 0.22, by - bh);
+    ctx.lineTo(bx - bw * 0.5, by - bh);
+    ctx.lineTo(bx - bw * 0.5 - bw * 0.18, by + L * 0.008);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(17,36,47,.97)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(' + accS + ',.5)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = 'rgba(' + accS + ',.9)';
+    ctx.fillRect(bx - bw * 0.3, by - bh * 0.64, bw * 0.6, Math.max(1, bh * 0.2));
+  }
+
+  // 能量核心：Lv.4 起
+  if (lv >= 4) {
+    const pulse = 0.5 + Math.sin(t * 2.1) * 0.22;
+    const cr = L * (0.085 + (lv - 4) * 0.010);
+    const cg2 = ctx.createRadialGradient(L * 0.02, 0, 0, L * 0.02, 0, cr);
+    cg2.addColorStop(0, 'rgba(' + accS + ',' + ((lv >= 6 ? 0.26 : 0.44) + pulse * 0.24).toFixed(3) + ')');
+    cg2.addColorStop(1, 'rgba(' + accS + ',0)');
+    ctx.fillStyle = cg2;
+    ctx.beginPath(); ctx.arc(L * 0.02, 0, cr, 0, 6.2832); ctx.fill();
+  }
+
+  // 侧舷深空舱：Lv.5 起
+  if (lv >= 5) {
+    const cw = L * (0.11 + (lv - 5) * 0.03), ch = L * (0.028 + (lv - 5) * 0.008);
+    [-1, 1].forEach(function (sd) {
+      roundRectPath(ctx, -L * 0.40, sd * L * (0.100 + (lv - 5) * 0.02) - ch / 2, cw, ch, ch / 2);
+      ctx.fillStyle = 'rgba(19,40,52,.96)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(' + accS + ',.40)'; ctx.lineWidth = 1; ctx.stroke();
+    });
+  }
+
+  // 探针传感器环：只有 Lv.1
+  if (lv === 1) {
+    ctx.strokeStyle = 'rgba(' + accS + ',.5)'; ctx.lineWidth = 1;
+    [0.20, 0.02].forEach(function (x) {
+      ctx.beginPath();
+      ctx.moveTo(x * L, -L * 0.046); ctx.lineTo(x * L, L * 0.046);
+      ctx.stroke();
+    });
+  }
+
+  // 甲板色块：Lv.3 起，越高越厚
+  if (lv >= 3) {
+    const dw = L * (0.16 + (lv - 3) * 0.045), dh = L * (0.030 + (lv - 3) * 0.010);
+    const dx = -L * (0.06 + (lv - 3) * 0.022);
+    roundRectPath(ctx, dx, -dh / 2, dw, dh, dh / 2);
+    ctx.fillStyle = 'rgba(' + accS + ',.07)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(' + accS + ',.22)'; ctx.lineWidth = 1; ctx.stroke();
+  }
+
+  // 背脊刻线
+  ctx.beginPath();
+  ctx.moveTo(L * 0.44, -L * 0.010); ctx.lineTo(-L * 0.30, -L * 0.012);
+  ctx.strokeStyle = 'rgba(233,241,247,.14)'; ctx.lineWidth = 1; ctx.stroke();
+
+  // 舷窗：每级多一扇
+  const ports = lv + 1;
+  for (let i = 0; i < ports; i++) {
+    ctx.beginPath();
+    ctx.arc(L * (0.30 - i * (0.62 / ports)), -L * 0.012, Math.max(1, L * 0.0085), 0, 6.2832);
+    ctx.fillStyle = i === 0 ? 'rgba(255,236,200,.95)' : 'rgba(' + accS + ',.7)';
+    ctx.fill();
+  }
+
+  // 喷口白热
+  ctx.fillStyle = 'rgba(255,206,140,.9)';
+  ys.forEach(function (y) {
+    ctx.beginPath();
+    ctx.ellipse(tailX, y, L * 0.018, L * 0.014, 0, 0, 6.2832);
+    ctx.fill();
+  });
+
+  // 航行灯
+  const blink = cruise ? (0.45 + 0.55 * Math.sin(t * 2.6)) : 0.4;
+  ctx.beginPath(); ctx.arc(-L * 0.21, -L * (lv >= 4 ? 0.150 : 0.130), 1.7, 0, 6.2832);
+  ctx.fillStyle = 'rgba(217,91,68,' + (0.2 + blink * 0.55).toFixed(3) + ')';
+  ctx.fill();
+}
+
 /* ---------- 舰外实景：深空飞行 ---------- */
 function initScene() {
   const cv = $('#sceneCanvas');
@@ -8509,9 +8835,9 @@ function initScene() {
       }
       layers.push({ stars: arr, speed: sp[1] });
     });
-    ship.len = Math.max(66, Math.min(150, H * 0.62));
-    ship.x = W * (W < 420 ? 0.58 : 0.54);
-    ship.y = H * 0.42;
+    ship.len = Math.max(74, Math.min(190, H * 0.84, W * 0.50));
+    ship.x = W * (W < 420 ? 0.56 : 0.54);
+    ship.y = H * (W < 420 ? 0.45 : 0.44);
 
     warp.length = 0;
     const nW = Math.max(20, Math.round(W * 0.055));
@@ -8537,180 +8863,7 @@ function initScene() {
     ctx.translate(cx, cy);
     ctx.rotate(bank * Math.PI / 180);
 
-    const flick = 0.72 + Math.sin(t * (cruise ? 12.4 : 9.1)) * 0.1 + Math.sin(t * 15.3) * 0.06;
-    const trs = (window.__titleRGB || [240, 163, 62]).join(',');
-    const gR = L * (cruise ? 0.26 + spd * 0.019 : 0.24) * flick;
-    const rg = ctx.createRadialGradient(-L * 0.5, 0, 0, -L * 0.5, 0, gR);
-    rg.addColorStop(0, 'rgba(255,197,120,.55)');
-    rg.addColorStop(0.35, 'rgba(' + trs + ',.22)');
-    rg.addColorStop(1, 'rgba(' + trs + ',0)');
-    ctx.fillStyle = rg;
-    ctx.beginPath(); ctx.arc(-L * 0.5, 0, gR, 0, 6.2832); ctx.fill();
-
-    // 引擎白热核心
-    const cR = gR * 0.4;
-    const cg = ctx.createRadialGradient(-L * 0.5, 0, 0, -L * 0.5, 0, cR);
-    cg.addColorStop(0, cruise ? 'rgba(255,238,204,.8)' : 'rgba(255,226,182,.42)');
-    cg.addColorStop(1, 'rgba(255,190,110,0)');
-    ctx.fillStyle = cg;
-    ctx.beginPath(); ctx.arc(-L * 0.5, 0, cR, 0, 6.2832); ctx.fill();
-
-    // 尾焰：随航速拉长，形态带抖动，不是一根直线光柱
-    if (cruise || spd > 1.25) {
-      const k = Math.min(1, (spd - 1) / 4.2);
-      const plume = L * (0.5 + k * 0.95) * (0.9 + Math.sin(t * 11.3) * 0.06);
-      const tipY = Math.sin(t * 17.4) * L * 0.012 * (0.4 + k);
-      const wBase = L * (0.042 + 0.028 * k);
-
-      const tg = ctx.createLinearGradient(-L * 0.5, 0, -L * 0.5 - plume, 0);
-      tg.addColorStop(0, 'rgba(255,214,150,' + (0.30 + 0.26 * k).toFixed(3) + ')');
-      tg.addColorStop(0.35, 'rgba(' + trs + ',' + (0.14 + 0.16 * k).toFixed(3) + ')');
-      tg.addColorStop(0.72, 'rgba(217,91,68,' + (0.05 + 0.07 * k).toFixed(3) + ')');
-      tg.addColorStop(1, 'rgba(' + trs + ',0)');
-      ctx.fillStyle = tg;
-      ctx.beginPath();
-      ctx.moveTo(-L * 0.5, -wBase);
-      ctx.quadraticCurveTo(-L * 0.5 - plume * 0.42, -wBase * 0.62, -L * 0.5 - plume, tipY);
-      ctx.quadraticCurveTo(-L * 0.5 - plume * 0.42, wBase * 0.62, -L * 0.5, wBase);
-      ctx.closePath(); ctx.fill();
-
-      // 内焰（白热，短一截）
-      const plume2 = plume * 0.62;
-      const tg2 = ctx.createLinearGradient(-L * 0.5, 0, -L * 0.5 - plume2, 0);
-      tg2.addColorStop(0, 'rgba(255,246,228,' + (0.30 + 0.34 * k).toFixed(3) + ')');
-      tg2.addColorStop(0.6, 'rgba(255,216,160,' + (0.12 + 0.16 * k).toFixed(3) + ')');
-      tg2.addColorStop(1, 'rgba(255,200,130,0)');
-      ctx.fillStyle = tg2;
-      ctx.beginPath();
-      ctx.moveTo(-L * 0.5, -wBase * 0.42);
-      ctx.quadraticCurveTo(-L * 0.5 - plume2 * 0.45, -wBase * 0.26, -L * 0.5 - plume2, tipY * 0.6);
-      ctx.quadraticCurveTo(-L * 0.5 - plume2 * 0.45, wBase * 0.26, -L * 0.5, wBase * 0.42);
-      ctx.closePath(); ctx.fill();
-
-      // 喷口根部柔光
-      const nR = L * (0.05 + 0.06 * k);
-      const ng = ctx.createRadialGradient(-L * 0.52, 0, 0, -L * 0.52, 0, nR);
-      ng.addColorStop(0, 'rgba(255,236,200,' + (0.34 + 0.3 * k).toFixed(3) + ')');
-      ng.addColorStop(1, 'rgba(255,196,120,0)');
-      ctx.fillStyle = ng;
-      ctx.beginPath(); ctx.arc(-L * 0.52, 0, nR, 0, 6.2832); ctx.fill();
-    }
-
-    const lv = window.__shipLv || 1;
-
-    // 双翼：Lv.2 起展开，Lv.5 加长
-    if (lv >= 2) {
-      const wing = lv >= 5 ? 1.32 : 1;
-      [-1, 1].forEach(function (sd) {
-        ctx.beginPath();
-        ctx.moveTo(-L * 0.10, sd * L * 0.045);
-        ctx.lineTo(-L * 0.30 * wing, sd * L * 0.150 * wing);
-        ctx.lineTo(-L * 0.44 * wing, sd * L * 0.118 * wing);
-        ctx.lineTo(-L * 0.34, sd * L * 0.050);
-        ctx.lineTo(-L * 0.14, sd * L * 0.046);
-        ctx.closePath();
-        const wg = ctx.createLinearGradient(0, sd * L * 0.05, 0, sd * L * 0.16);
-        wg.addColorStop(0, 'rgba(18,36,48,.95)');
-        wg.addColorStop(1, 'rgba(7,16,24,.92)');
-        ctx.fillStyle = wg; ctx.fill();
-        ctx.strokeStyle = 'rgba(240,163,62,.30)'; ctx.lineWidth = 1; ctx.stroke();
-      });
-    }
-
-    // 环轨护罩：Lv.3 起
-    if (lv >= 3) {
-      const a = 0.15 + Math.sin(t * 1.1) * 0.05;
-      ctx.save();
-      ctx.rotate(Math.sin(t * 0.45) * 0.06);
-      ctx.strokeStyle = 'rgba(240,163,62,' + a.toFixed(3) + ')';
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.ellipse(0, 0, L * 0.60, L * 0.155, 0, 0, 6.2832); ctx.stroke();
-      ctx.restore();
-    }
-
-    // 外层轨道环 + 卫星光点：Lv.6
-    if (lv >= 6) {
-      ctx.save();
-      ctx.rotate(-t * 0.18);
-      ctx.strokeStyle = 'rgba(233,241,247,.22)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.ellipse(0, 0, L * 0.78, L * 0.205, 0, 0, 6.2832); ctx.stroke();
-      for (let i = 0; i < 3; i++) {
-        const ang = t * 0.7 + i * 2.094;
-        const px = Math.cos(ang) * L * 0.78, py = Math.sin(ang) * L * 0.205;
-        ctx.fillStyle = 'rgba(240,163,62,.85)';
-        ctx.beginPath(); ctx.arc(px, py, 1.4, 0, 6.2832); ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    // 细长探针舰：尖首、后掠翼、尾喷舱
-    const hull = [
-      [L * 0.52, 0], [L * 0.34, -L * 0.030], [L * 0.10, -L * 0.044], [-L * 0.08, -L * 0.046],
-      [-L * 0.15, -L * 0.118], [-L * 0.33, -L * 0.104], [-L * 0.40, -L * 0.050],
-      [-L * 0.47, -L * 0.040], [-L * 0.52, -L * 0.030],
-      [-L * 0.52, L * 0.030], [-L * 0.47, L * 0.040], [-L * 0.40, L * 0.050],
-      [-L * 0.33, L * 0.104], [-L * 0.15, L * 0.118], [-L * 0.08, L * 0.046],
-      [L * 0.10, L * 0.044], [L * 0.34, L * 0.030]
-    ];
-    ctx.beginPath();
-    hull.forEach(function (pt, i) { i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1]); });
-    ctx.closePath();
-    const hg = ctx.createLinearGradient(0, -L * 0.13, 0, L * 0.13);
-    hg.addColorStop(0, '#22414F'); hg.addColorStop(0.42, '#0D1D28'); hg.addColorStop(1, '#050D14');
-    ctx.fillStyle = hg; ctx.fill();
-    ctx.strokeStyle = 'rgba(131,153,172,.34)'; ctx.lineWidth = 1; ctx.stroke();
-
-    // 顶缘琥珀边光（迎光面）
-    ctx.beginPath();
-    ctx.moveTo(L * 0.52, 0); ctx.lineTo(L * 0.34, -L * 0.030); ctx.lineTo(L * 0.10, -L * 0.044);
-    ctx.lineTo(-L * 0.08, -L * 0.046); ctx.lineTo(-L * 0.15, -L * 0.118); ctx.lineTo(-L * 0.33, -L * 0.104);
-    ctx.strokeStyle = lv >= 6 ? 'rgba(255,214,150,.9)' : 'rgba(240,163,62,.62)';
-    ctx.lineWidth = lv >= 6 ? 1.7 : 1.3; ctx.stroke();
-
-    // 能量核心：Lv.4 起
-    if (lv >= 4) {
-      const pulse = 0.5 + Math.sin(t * 2.1) * 0.22;
-      const cr = L * 0.095;
-      const cg2 = ctx.createRadialGradient(L * 0.02, 0, 0, L * 0.02, 0, cr);
-      cg2.addColorStop(0, 'rgba(255,224,168,' + (0.42 + pulse * 0.3).toFixed(3) + ')');
-      cg2.addColorStop(1, 'rgba(240,163,62,0)');
-      ctx.fillStyle = cg2;
-      ctx.beginPath(); ctx.arc(L * 0.02, 0, cr, 0, 6.2832); ctx.fill();
-    }
-
-    // 侧舷深空舱：Lv.5 起
-    if (lv >= 5) {
-      [-1, 1].forEach(function (sd) {
-        roundRectPath(ctx, -L * 0.40, sd * L * 0.096 - L * 0.014, L * 0.11, L * 0.028, L * 0.012);
-        ctx.fillStyle = 'rgba(19,40,52,.95)'; ctx.fill();
-        ctx.strokeStyle = 'rgba(240,163,62,.35)'; ctx.lineWidth = 1; ctx.stroke();
-      });
-    }
-
-    // 背脊刻线
-    ctx.beginPath();
-    ctx.moveTo(L * 0.44, -L * 0.010); ctx.lineTo(-L * 0.30, -L * 0.012);
-    ctx.strokeStyle = 'rgba(233,241,247,.14)'; ctx.lineWidth = 1; ctx.stroke();
-
-    for (let i = 0; i < 4; i++) {
-      ctx.beginPath();
-      ctx.arc(L * (0.26 - i * 0.088), -L * 0.012, Math.max(1, L * 0.0085), 0, 6.2832);
-      ctx.fillStyle = i === 0 ? 'rgba(255,214,148,.95)' : 'rgba(240,163,62,.65)';
-      ctx.fill();
-    }
-
-    ctx.fillStyle = 'rgba(255,206,140,.9)';
-    [-0.055, 0, 0.055].forEach(function (d) {
-      ctx.beginPath();
-      ctx.ellipse(-L * 0.5, L * d, L * 0.016, L * 0.011, 0, 0, 6.2832);
-      ctx.fill();
-    });
-
-    const blink = cruise ? (0.45 + 0.55 * Math.sin(t * 2.6)) : 0.4;
-    ctx.beginPath(); ctx.arc(-L * 0.21, -L * 0.152, 1.7, 0, 6.2832);
-    ctx.fillStyle = 'rgba(217,91,68,' + (0.2 + blink * 0.55).toFixed(3) + ')';
-    ctx.fill();
-
+    paintShip(ctx, L, window.__shipLv || 1, { t: t, cruise: cruise, spd: spd, trs: window.__titleRGB });
     ctx.restore();
   }
 
