@@ -1,7 +1,7 @@
 {
-  "version": "v49",
-  "url": "https://aka.doubaocdn.com/s/6sSbUEtGEF",
-  "sha1": "46ac8bd6b727ea54ae85ee2eccfeb93c0d7bd6b5",
-  "bytes": 571985,
-  "note": "图表改本地 canvas 不再依赖 CDN；字体栈补 Noto Serif SC；间距 16/32/44 三档；日志时间轴做实；矮屏首屏露出暂停/放弃"
+  "version": "v50",
+  "url": "https://aka.doubaocdn.com/s/e4Q4JLhGDg",
+  "sha1": "c4a04a52c3d3a0e263a6dbb4b94a5bac3adeda76",
+  "bytes": 572046,
+  "note": "舰体徽标与舰名在任何视图都能刷新到真实等级（原来只在成就页更新，航行台永远显示探针舰 Lv.1）"
 }
