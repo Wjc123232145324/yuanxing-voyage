@@ -3984,6 +3984,7 @@ function renderTaskSelect() {
 function renderVoyage() {
   document.body.classList.toggle('is-rest', S.mode === 'rest');
   const m = computeMetrics();
+  if (window.__shipLv !== shipState().lv) renderShipPanel();
   const sector = SECTORS[m.sectorIdx];
 
   $('#sectorIdx').textContent = pad2(sector.n);
