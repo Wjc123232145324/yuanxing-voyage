@@ -1,7 +1,7 @@
 {
-  "version": "v50",
-  "url": "https://aka.doubaocdn.com/s/e4Q4JLhGDg",
-  "sha1": "c4a04a52c3d3a0e263a6dbb4b94a5bac3adeda76",
-  "bytes": 572046,
-  "note": "舰体徽标与舰名在任何视图都能刷新到真实等级（原来只在成就页更新，航行台永远显示探针舰 Lv.1）"
+  "version": "v51",
+  "url": "https://aka.doubaocdn.com/s/Buge6mKE8v",
+  "sha1": "d74982b7bd4a44f460fbaefda4218779570cc962",
+  "bytes": 575940,
+  "note": "航行台新增「形态」入口：四种航程卡边框带缩略预览，可直接启用或兑换；弹窗在矮屏可滚动；全成就存档同时解锁四种形态"
 }
