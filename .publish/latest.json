@@ -1,7 +1,7 @@
 {
-  "version": "v51",
-  "url": "https://aka.doubaocdn.com/s/Buge6mKE8v",
-  "sha1": "d74982b7bd4a44f460fbaefda4218779570cc962",
-  "bytes": 575940,
-  "note": "航行台新增「形态」入口：四种航程卡边框带缩略预览，可直接启用或兑换；弹窗在矮屏可滚动；全成就存档同时解锁四种形态"
+  "version": "v52",
+  "url": "https://aka.doubaocdn.com/s/LAXxmpHgO9",
+  "sha1": "356d8f4f0afe3b653ab79e8f349f81533ccc57c6",
+  "bytes": 587376,
+  "note": "新增「做成你自己的版本」：改名/副标题/默认时长、一键生成专属链接、导出导入配置；分享版可关掉云端与排行榜，打开即用"
 }
