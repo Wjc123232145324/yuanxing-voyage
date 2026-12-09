@@ -1200,6 +1200,10 @@ body.theme-cb{--beacon:#58B6E0;--beacon-deep:#1D5D78;--flare:#D97AB2}
 .fleet-row .ly{font-family:var(--font-mono);font-size:12px;color:var(--dust)}
 .fleet-empty{padding:14px 4px;font-size:12px;color:var(--dust)}
 .fleet-ctrl{display:flex;gap:8px;align-items:center}
+#brandGroup .fleet-ctrl{flex-wrap:wrap}
+#brandGroup .cloud-input{width:100%;min-width:0}
+#brandGroup #pfDur,#brandGroup #pfRest{width:72px;flex:none}
+#brandGroup .set-row.is-wide > .btn,#brandGroup .set-row.is-wide > .btn-line{align-self:flex-start}
 .fleet-ctrl .cloud-input{width:150px}
 .log-salvage{grid-column:2 / -1;justify-self:start;margin-top:5px;padding:4px 9px;border-radius:8px;
   border:1px solid rgba(240,163,62,.35);background:rgba(240,163,62,.08);color:var(--beacon);
@@ -2169,6 +2173,77 @@ html.is-vt .view.is-active{animation:none}
         <p class="about" id="iosNote" hidden>iPhone 侧边静音键开启时，程序合成的环境声会被系统静音，提示音不受影响。需要声音时请关掉侧边静音键。</p>
       </section>
 
+      <section class="set-group is-advanced" id="brandGroup">
+        <h3>做成你自己的版本</h3>
+        <div class="set-row is-wide">
+          <div class="label">
+            <b>版本名</b>
+            <small>显示在左上角、页面标题、分享卡和导出的周记里，最多 16 字。</small>
+          </div>
+          <div class="ctrl fleet-ctrl"><input class="cloud-input" id="pfName" type="text" maxlength="16" placeholder="远星航程" autocomplete="off"></div>
+        </div>
+        <div class="set-row is-wide">
+          <div class="label">
+            <b>副标题</b>
+            <small>名字下面那行小字，比如「晚自习专注舱」。</small>
+          </div>
+          <div class="ctrl fleet-ctrl"><input class="cloud-input" id="pfSub" type="text" maxlength="24" placeholder="专注航行记录台" autocomplete="off"></div>
+        </div>
+        <div class="set-row is-wide">
+          <div class="label">
+            <b>默认时长</b>
+            <small>第一次打开生效：左边专注、右边休息，单位分钟；之后仍可在上面单独调。</small>
+          </div>
+          <div class="ctrl fleet-ctrl">
+            <input class="cloud-input" id="pfDur" type="number" min="1" max="180" step="1" placeholder="25">
+            <input class="cloud-input" id="pfRest" type="number" min="1" max="60" step="1" placeholder="15">
+            <button class="btn btn-sm" id="pfSaveDur" type="button">保存</button>
+          </div>
+        </div>
+        <div class="set-row is-wide">
+          <div class="label">
+            <b>云端账号与排行榜</b>
+            <small id="pfCloudNote">关掉后这个版本只在本机记录，不连服务器，适合发给同学。</small>
+          </div>
+          <button class="btn-line" id="pfCloudBtn" type="button">包含：开</button>
+        </div>
+        <div class="set-row is-wide">
+          <div class="label">
+            <b>专属链接</b>
+            <small>生成一条链接，别人打开就是你这个版本：名字、副标题、时长都在链接里，不用安装。</small>
+          </div>
+          <button class="btn btn-sm" id="pfLinkBtn" type="button">生成</button>
+        </div>
+        <div class="set-row is-wide" id="pfLinkRow" hidden>
+          <div class="label">
+            <b>复制发给别人</b>
+            <small>对方打开即用，数据各存各的浏览器，互不影响。</small>
+          </div>
+          <div class="ctrl fleet-ctrl">
+            <input class="cloud-input" id="pfLinkOut" type="text" readonly>
+            <button class="btn btn-sm" id="pfCopyBtn" type="button">复制</button>
+          </div>
+        </div>
+        <div class="set-row is-wide">
+          <div class="label">
+            <b>配置文件</b>
+            <small>导出一份 JSON 给别人，或导入别人给的。</small>
+          </div>
+          <div class="ctrl fleet-ctrl">
+            <button class="btn-line" id="pfExportBtn" type="button">导出</button>
+            <button class="btn-line" id="pfImportBtn" type="button">导入</button>
+            <input type="file" id="pfImportFile" accept="application/json,.json" hidden>
+          </div>
+        </div>
+        <div class="set-row is-wide">
+          <div class="label">
+            <b>恢复默认</b>
+            <small>名称、副标题、时长回到出厂值；航程记录不动。</small>
+          </div>
+          <button class="btn-line" id="pfResetBtn" type="button">恢复</button>
+        </div>
+      </section>
+
       <section class="set-group is-advanced" id="dataGroup">
         <h3>数据</h3>
         <div class="set-row">
@@ -2203,7 +2278,10 @@ html.is-vt .view.is-active{animation:none}
       </section>
 
       <p class="about">
-        <b>远星航程</b> 是一个专注计时工具：启动一段航程，飞船沿航线前进；中途离开就紧急返航，该段不计里程。未登录时数据只存在这台设备的浏览器里；登录云端账号后会同步到你的 Supabase 项目，换设备登录同一账号即可接着飞。重要的记录仍建议定期导出备份。
+        <b id="aboutBrand">远星航程</b> 是一个专注计时工具：启动一段航程，飞船沿航线前进；中途离开就紧急返航，该段不计里程。未登录时数据只存在这台设备的浏览器里；登录云端账号后会同步到你的 Supabase 项目，换设备登录同一账号即可接着飞。重要的记录仍建议定期导出备份。
+      </p>
+      <p class="about">
+        想把它改成自己的工具？设置 → 更多设置 →「做成你自己的版本」：填名字和默认时长，点「生成」拿到一条链接，发给同学，对方打开就是你的版本，各自记录、互不影响。
       </p>
     </section>
 
@@ -2493,6 +2571,90 @@ function loadState() {
     return defaultState();
   }
 }
+/* ---------- 版本配置：让这个页面能变成别人的工具 ---------- */
+const PROFILE_KEY = 'yuanxing-profile-v1';
+const BASE_PROFILE = { n: '远星航程', t: '专注航行记录台', d: 25, r: 15, c: true };
+function cleanProfile(o) {
+  const p = Object.assign({}, BASE_PROFILE, o || {});
+  p.n = String(p.n == null ? '' : p.n).trim().slice(0, 16) || BASE_PROFILE.n;
+  p.t = String(p.t == null ? '' : p.t).trim().slice(0, 24) || BASE_PROFILE.t;
+  p.d = Math.min(180, Math.max(1, Math.round(Number(p.d) || BASE_PROFILE.d)));
+  p.r = Math.min(60, Math.max(1, Math.round(Number(p.r) || BASE_PROFILE.r)));
+  p.c = p.c !== false;
+  return p;
+}
+function b64uEncode(str) {
+  return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64uDecode(str) {
+  let t = String(str).replace(/-/g, '+').replace(/_/g, '/');
+  while (t.length % 4) t += '=';
+  return decodeURIComponent(escape(atob(t)));
+}
+function readShareHash() {
+  const h = location.hash || '';
+  if (h.indexOf('#p=') !== 0) return null;
+  try { return cleanProfile(JSON.parse(b64uDecode(h.slice(3)))); } catch { return null; }
+}
+function loadProfile() {
+  let p = null;
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    if (raw) p = cleanProfile(JSON.parse(raw));
+  } catch { p = null; }
+  const fromLink = readShareHash();
+  if (fromLink) {
+    p = fromLink;
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch { /* 忽略 */ }
+    window.__fromShare = true;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch { /* 忽略 */ }
+  }
+  PROFILE = p || Object.assign({}, BASE_PROFILE);
+  return PROFILE;
+}
+function writeProfile(next) {
+  PROFILE = cleanProfile(Object.assign({}, PROFILE, next || {}));
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify(PROFILE)); } catch { /* 忽略 */ }
+  return PROFILE;
+}
+function shareBaseUrl() {
+  const href = location.href.split('#')[0];
+  if (/^https?:/.test(location.protocol)) return href;
+  return 'https://wjc123232145324.github.io/yuanxing-voyage/%E8%BF%9C%E6%98%9F%E8%88%AA%E7%A8%8B.html';
+}
+function profileLink(p) {
+  return shareBaseUrl() + '#p=' + b64uEncode(JSON.stringify(cleanProfile(p)));
+}
+function applyProfile() {
+  const p = PROFILE;
+  document.title = p.n + '：' + p.t;
+  const apple = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (apple) apple.setAttribute('content', p.n);
+  const bm = document.querySelector('.boot-mark');
+  if (bm) bm.textContent = p.n;
+  const h2 = document.querySelector('.rail-id h2');
+  if (h2) h2.textContent = p.n;
+  const sub = document.querySelector('.rail-id p');
+  if (sub) sub.textContent = p.t;
+  const about = document.querySelector('#aboutBrand');
+  if (about) about.textContent = p.n;
+  const cg = document.querySelector('#cloudGroup');
+  if (cg) cg.hidden = p.c === false;
+  if (p.c === false) {
+    const chip = document.querySelector('#accountChip');
+    if (chip) chip.hidden = true;
+  }
+  if (p.c === false) {
+    const fp = document.querySelector('#fleetPanel');
+    if (fp) fp.hidden = true;
+    const fg = document.querySelector('#fleetGroup');
+    if (fg) fg.hidden = true;
+  }
+}
+var PROFILE = Object.assign({}, BASE_PROFILE);
+var HAD_SAVE = (function () { try { return !!localStorage.getItem(STORE_KEY); } catch { return false; } })();
+loadProfile();
+
 let S = loadState();
 
 let saveTimer = null;
@@ -2962,7 +3124,7 @@ function buildVoyageCard(session, metrics, newSector) {
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#F0A33E';
   ctx.font = '500 26px ' + mono;
-  ctx.fillText('远星航程', 84, 850);
+  ctx.fillText(PROFILE.n, 84, 850);
   const d = new Date(session.end || Date.now());
   const stamp = d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) +
     '  ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
@@ -3065,17 +3227,17 @@ function showVoyageCard(session, metrics, newSector) {
   modal.classList.add('is-open');
 }
 function copyVoyageLink() {
-  const link = 'https://wjc123232145324.github.io/yuanxing-voyage/';
+  const link = shareBaseUrl();
   const m = computeMetrics(), st = titleState();
   let text;
   if (lastCardKind === 'captain') {
-    text = '我的远星航程船长档案：' + st.cur.name + '，累计专注 ' + titleMinutes(m.allMin) + '，' + link;
+    text = '我的' + PROFILE.n + '船长档案：' + st.cur.name + '，累计专注 ' + titleMinutes(m.allMin) + '，' + link;
   } else if (lastCardKind === 'weekly') {
     const wk = weeklySummary();
-    text = '我的远星航程本周：+' + Math.round(wk.totalMin) + ' ly，完成 ' + wk.completed + ' 段，' + link;
+    text = '我的' + PROFILE.n + '本周：+' + Math.round(wk.totalMin) + ' ly，完成 ' + wk.completed + ' 段，' + link;
   } else {
     const ly = lastCard ? (Number(S.sessions.length ? S.sessions[S.sessions.length - 1].focusSec : 0) / 60) : 0;
-    text = '我在「远星航程」飞了 ' + Math.round(ly) + ' 光年，' + link;
+    text = '我在「' + PROFILE.n + '」飞了 ' + Math.round(ly) + ' 光年，' + link;
   }
   const done = function () { showToast('链接已复制，发给朋友就能一起飞。'); };
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3098,7 +3260,7 @@ function cardFile() {
   return new Promise(function (resolve) {
     if (!lastCard) return resolve(null);
     lastCard.toBlob(function (b) {
-      const name = lastCardKind === 'captain' ? '远星航程-船长档案.png' : (lastCardKind === 'weekly' ? '远星航程-周报卡.png' : '远星航程-航程卡.png');
+      const name = lastCardKind === 'captain' ? PROFILE.n + '-船长档案.png' : (lastCardKind === 'weekly' ? PROFILE.n + '-周报卡.png' : PROFILE.n + '-航程卡.png');
       resolve(b ? new File([b], name, { type: 'image/png' }) : null);
     }, 'image/png');
   });
@@ -3110,15 +3272,15 @@ async function shareVoyageCard() {
     return;
   }
   try {
-    const text = lastCardKind === 'captain' ? '我的远星航程船长档案' : (lastCardKind === 'weekly' ? '我的远星航程周报' : '刚完成一段航程');
-    await navigator.share({ files: [f], title: '远星航程', text: text });
+    const text = lastCardKind === 'captain' ? '我的' + PROFILE.n + '船长档案' : (lastCardKind === 'weekly' ? '我的' + PROFILE.n + '周报' : '刚完成一段航程');
+    await navigator.share({ files: [f], title: PROFILE.n, text: text });
   } catch { /* 用户取消 */ }
 }
 function saveVoyageCard() {
   if (!lastCard) return;
   const a = document.createElement('a');
   const now = new Date();
-  const base = lastCardKind === 'captain' ? '远星航程-船长档案' : (lastCardKind === 'weekly' ? '远星航程-周报卡' : '远星航程-航程卡');
+  const base = lastCardKind === 'captain' ? PROFILE.n + '-船长档案' : (lastCardKind === 'weekly' ? PROFILE.n + '-周报卡' : PROFILE.n + '-航程卡');
   a.download = base + '-' + now.getFullYear() + pad2(now.getMonth() + 1) + pad2(now.getDate()) + '.png';
   a.href = lastCard.toDataURL('image/png');
   a.click();
@@ -4805,7 +4967,7 @@ function buildCaptainCard() {
   ctx.fillText('CAPTAIN ARCHIVE', 88, 102);
   ctx.textAlign = 'right';
   ctx.fillStyle = 'rgba(131,153,172,.7)';
-  ctx.fillText('远星航程 / 船长档案', W - 88, 102);
+  ctx.fillText(PROFILE.n + ' / 船长档案', W - 88, 102);
   ctx.textAlign = 'left';
 
   ctx.save();
@@ -4897,7 +5059,7 @@ function buildCaptainCard() {
   ctx.fillText('FOCUS = DISTANCE', 88, 1380);
   ctx.textAlign = 'right';
   ctx.fillStyle = 'rgba(' + rgb.join(',') + ',.7)';
-  ctx.fillText('远星航程  ' + dateCN(Date.now()), W - 88, 1380);
+  ctx.fillText(PROFILE.n + '  ' + dateCN(Date.now()), W - 88, 1380);
   ctx.textAlign = 'left';
   ctx.strokeStyle = 'rgba(' + rgb.join(',') + ',.34)';
   ctx.lineWidth = 1;
@@ -5009,7 +5171,7 @@ function exportDigest() {
   const done = rows.filter(function (x) { return x.completed; });
   const totalMin = Math.round(done.reduce(function (a, x) { return a + (x.focusSec || 0); }, 0) / 60);
   const aborts = rows.length - done.length;
-  let md = '# 远星航程：本周周记\n\n';
+  let md = '# ' + PROFILE.n + '：本周周记\n\n';
   md += '> ' + dateCN(new Date(start)) + ' – ' + dateCN(new Date(end - 1)) + '\n\n';
   md += '- 完成 ' + done.length + ' 段，共 ' + totalMin + ' 分钟（' + totalMin + ' ly）\n';
   md += '- 中断 ' + aborts + ' 次\n\n';
@@ -5027,7 +5189,7 @@ function exportDigest() {
     md += '\n';
   });
   if (!rows.length) md += '这一周还没有航段。\n';
-  md += '\n---\n由「远星航程」导出\n';
+  md += '\n---\n由「' + PROFILE.n + '」导出\n';
   const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -5469,6 +5631,7 @@ let cloudSdkFailed = false;
 function loadCloudCfg() {
   let raw = null;
   try { raw = localStorage.getItem(CLOUD_CFG_KEY); } catch { raw = null; }
+  if (!raw && PROFILE.c === false) { cloudCfg = null; return null; }
   if (raw) {
     try {
       const p = JSON.parse(raw);
@@ -5497,7 +5660,7 @@ function nowLabel() { return clockOf(Date.now()); }
 function renderAccountChip() {
   const chip = $('#accountChip'), text = $('#accountChipText');
   if (!chip) return;
-  if (cloudUser) { chip.hidden = true; return; }
+  if (cloudUser || PROFILE.c === false) { chip.hidden = true; return; }
   chip.hidden = false;
   chip.setAttribute('data-state', cloudSdkFailed ? 'fail' : (cloudCfg ? 'wait' : 'idle'));
   if (text) text.textContent = cloudSdkFailed ? '云端离线，设置' : (cloudCfg ? '未登录' : '未配置云端，设置');
@@ -6272,6 +6435,7 @@ function durationAdvice() {
 let setAdvancedOpen = false;
 function renderSettings() {
   const st = S.settings;
+  renderBrandSettings();
   const advBtn = $('#advSetBtn');
   if (advBtn) {
     advBtn.textContent = setAdvancedOpen ? '收起更多' : '更多设置';
@@ -9175,7 +9339,92 @@ function setupInstallRow() {
   }
 }
 
+function renderBrandSettings() {
+  const p = PROFILE;
+  const n = $('#pfName'), t = $('#pfSub'), d = $('#pfDur'), r = $('#pfRest');
+  if (n && document.activeElement !== n) n.value = p.n;
+  if (t && document.activeElement !== t) t.value = p.t;
+  if (d && document.activeElement !== d) d.value = p.d;
+  if (r && document.activeElement !== r) r.value = p.r;
+  const cb = $('#pfCloudBtn');
+  if (cb) cb.textContent = '包含：' + (p.c ? '开' : '关');
+  const note = $('#pfCloudNote');
+  if (note) note.textContent = p.c ? '开着时可以用账号同步，并看到全体排行榜。' : '已关闭：这个版本只在本机记录，不连服务器，适合发给同学。';
+}
+function applyProfileEdits(partial, msg) {
+  writeProfile(partial);
+  applyProfile();
+  renderBrandSettings();
+  renderAll();
+  if (msg) showToast(msg);
+}
+function bindProfileUi() {
+  const on = function (sel, ev, fn) { const el = $(sel); if (el) el.addEventListener(ev, fn); };
+  on('#pfName', 'change', function () { applyProfileEdits({ n: this.value }, '版本名已更新'); });
+  on('#pfSub', 'change', function () { applyProfileEdits({ t: this.value }, '副标题已更新'); });
+  on('#pfSaveDur', 'click', function () {
+    const dEl = $('#pfDur'), rEl = $('#pfRest');
+    const d = Math.min(180, Math.max(1, Math.round(Number(dEl && dEl.value) || 25)));
+    const r = Math.min(60, Math.max(1, Math.round(Number(rEl && rEl.value) || 15)));
+    S.settings.duration = d; S.settings.restDuration = r;
+    applyProfileEdits({ d: d, r: r }, '默认时长已改为 ' + d + ' / ' + r + ' 分钟');
+  });
+  on('#pfCloudBtn', 'click', function () {
+    applyProfileEdits({ c: !PROFILE.c }, PROFILE.c ? '已开启云端账号' : '已关闭云端与排行榜');
+  });
+  on('#pfLinkBtn', 'click', function () {
+    const row = $('#pfLinkRow'), out = $('#pfLinkOut');
+    if (out) out.value = profileLink(PROFILE);
+    if (row) row.hidden = false;
+    showToast('专属链接已生成');
+  });
+  on('#pfCopyBtn', 'click', function () {
+    const out = $('#pfLinkOut');
+    if (!out) return;
+    out.select();
+    const done = function () { showToast('链接已复制'); };
+    const fallback = function () { try { document.execCommand('copy'); done(); } catch { showToast('复制失败，手动选中复制'); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(done, fallback);
+    else fallback();
+  });
+  on('#pfExportBtn', 'click', function () {
+    const blob = new Blob([JSON.stringify(PROFILE, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = PROFILE.n + '-版本配置.json';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    showToast('配置已导出');
+  });
+  on('#pfImportBtn', 'click', function () { const f = $('#pfImportFile'); if (f) f.click(); });
+  on('#pfImportFile', 'change', function () {
+    const f = this.files && this.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = function () {
+      try {
+        const p = cleanProfile(JSON.parse(String(rd.result)));
+        applyProfileEdits(p, '已导入配置：' + p.n);
+        const row = $('#pfLinkRow'); if (row) row.hidden = true;
+      } catch { showToast('这个文件读不出来，确认是导出的配置 JSON'); }
+    };
+    rd.readAsText(f);
+    this.value = '';
+  });
+  on('#pfResetBtn', 'click', function () {
+    applyProfileEdits(Object.assign({}, BASE_PROFILE), '已恢复默认版本信息');
+    const row = $('#pfLinkRow'); if (row) row.hidden = true;
+  });
+}
+
 function boot() {
+  applyProfile();
+  if (!HAD_SAVE) {
+    S.settings.duration = PROFILE.d;
+    S.settings.restDuration = PROFILE.r;
+  }
+  if (window.__fromShare) { S.loginGuideDone = true; S.guideDone = true; }
+  bindProfileUi();
   initStarfield();
   initScene();
   bindEvents();
