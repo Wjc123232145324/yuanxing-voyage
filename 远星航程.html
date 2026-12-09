@@ -152,6 +152,10 @@ body::-webkit-scrollbar-thumb:hover{background:rgba(240,163,62,.42);border:2px s
   font-size:11px;letter-spacing:.06em;cursor:pointer;border-radius:8px;
   transition:border-color .15s,color .15s}
 .deck-toggle svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.3}
+.deck-acts{display:flex;align-items:center;gap:6px;flex:none}
+.deck-icon{padding:0 7px;justify-content:center}
+.deck-icon-label{display:inline}
+@media (max-width:899px){.deck-icon{width:26px;padding:0}.deck-icon-label{display:none}}
 .deck-toggle:hover{border-color:rgba(240,163,62,.5);color:var(--star)}
 .deck-toggle:focus-visible{outline:2px solid var(--beacon);outline-offset:2px}
 
@@ -677,7 +681,8 @@ input[type="range"]:focus-visible{outline-offset:6px}
 .modal{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
   background:rgba(3,7,11,.82);padding:20px}
 .modal.is-open{display:flex}
-.dialog{width:min(100%,420px);border:1px solid var(--steel);background:var(--hull);padding:22px 20px}
+.dialog{width:min(100%,420px);border:1px solid var(--steel);background:var(--hull);padding:22px 20px;
+  max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
 .dialog h3{font-size:17px;letter-spacing:.03em}
 .dialog p{margin:10px 0 0;font-size:13px;line-height:1.8;color:var(--dust)}
 .dialog .dlg-acts{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
@@ -1024,6 +1029,11 @@ body.is-cruising .scope-win img.is-on{animation:scope-cruise 20s ease-in-out inf
 .frame-item .fi-name small{display:block;margin-top:2px;font-size:11px;color:var(--dust)}
 .frame-item.is-on{border-color:rgba(240,163,62,.45);background:rgba(240,163,62,.06)}
 .frame-item .mini-btn{flex:none}
+.frame-item .fi-prev{flex:none;width:54px;height:72px;border-radius:8px;background:#050C13;
+  box-shadow:inset 0 0 0 1px rgba(131,153,172,.12);display:block}
+.frame-item.is-locked .fi-prev{opacity:.55}
+.frame-item.is-locked:hover .fi-prev{opacity:.8}
+.frame-item .fi-prev{transition:opacity .24s var(--e-soft)}
 
 /* ---------- 徽章：圆形铭牌 ---------- */
 .badge-ico{position:relative;width:56px;height:56px;border-radius:50%;
@@ -1517,10 +1527,16 @@ html.is-vt .view.is-active{animation:none}
                   </span>
                 </div>
                 <span class="away-tag mono" id="awayTag" hidden>离开 1/3</span>
-                <button class="deck-toggle" id="deckToggle" type="button" aria-pressed="false">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><path d="M3 16l5-5 4 4 4-4 5 5"/></svg>
-                  <span id="deckToggleLabel">简洁</span>
-                </button>
+                <div class="deck-acts">
+                  <button class="deck-toggle deck-icon" id="framePreviewBtn" type="button" aria-label="预览所有形态" title="预览所有形态">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9.5h16M9.5 9.5V20"/></svg>
+                    <span class="deck-icon-label">形态</span>
+                  </button>
+                  <button class="deck-toggle" id="deckToggle" type="button" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><path d="M3 16l5-5 4 4 4-4 5 5"/></svg>
+                    <span id="deckToggleLabel">简洁</span>
+                  </button>
+                </div>
               </div>
               <div class="deck-bottom">
                 <div class="deck-line">
@@ -2242,9 +2258,9 @@ html.is-vt .view.is-active{animation:none}
 
 <div class="modal" id="frameModal" role="dialog" aria-modal="true" aria-label="星屑兑换">
   <div class="dialog">
-    <h3 style="font-size:18px">星屑兑换</h3>
+    <h3 style="font-size:18px">航程卡形态</h3>
     <p class="dialog-sub" style="margin:8px 0 14px;font-size:12.5px;line-height:1.7;color:var(--dust)">
-      休整时在舷窗里拾起的星，会存成星屑。攒够就能换一张航程卡的边框。
+      四种边框，选中就用在导出的航程卡上。未解锁的可以花星屑兑换；星星在休整的舷窗里拾。
     </p>
     <div class="frame-list" id="frameList"></div>
     <div class="dialog-acts" style="margin-top:16px">
@@ -6452,9 +6468,59 @@ function renderFrameShop() {
     else if (owned) act = '<button class="mini-btn" type="button" data-frame="' + f.id + '">启用</button>';
     else if (stars >= f.cost) act = '<button class="mini-btn" type="button" data-buy="' + f.id + '">兑换 ' + f.cost + ' 星屑</button>';
     else act = '<span class="frame-tag">还差 ' + (f.cost - stars) + ' 颗</span>';
-    return '<div class="frame-item' + (on ? ' is-on' : '') + '"><div class="fi-name">' + f.name +
+    return '<div class="frame-item' + (on ? ' is-on' : '') + (owned ? '' : ' is-locked') +
+      '"><canvas class="fi-prev" width="162" height="216" data-prev="' + f.id + '" aria-hidden="true"></canvas>' +
+      '<div class="fi-name">' + f.name +
       '<small>' + f.desc + '</small></div>' + act + '</div>';
   }).join('');
+  paintFramePreviews(list);
+}
+function paintFramePreviews(list) {
+  if (!list || !list.querySelectorAll) return;
+  Array.prototype.forEach.call(list.querySelectorAll('canvas[data-prev]'), function (cv) {
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    const dpr = 3, w = cv.width / dpr, h = cv.height / dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#0A1620'); bg.addColorStop(1, '#050C13');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    drawFrameSwatch(ctx, w, h, cv.dataset.prev);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  });
+}
+function drawFrameSwatch(ctx, w, h, style) {
+  const pad = 7;
+  const rp = function (inset, r) { roundRectPath(ctx, inset, inset, w - inset * 2, h - inset * 2, r); ctx.stroke(); };
+  ctx.lineJoin = 'round';
+  if (style === 'beacon') {
+    ctx.strokeStyle = 'rgba(240,163,62,.40)'; ctx.lineWidth = 1; rp(pad, 7);
+    ctx.strokeStyle = 'rgba(240,163,62,.85)'; ctx.lineWidth = 1.4; rp(pad + 4, 5);
+    ctx.strokeStyle = 'rgba(240,163,62,.95)'; ctx.lineWidth = 1.6;
+    [[pad, pad, 1, 1], [w - pad, pad, -1, 1], [pad, h - pad, 1, -1], [w - pad, h - pad, -1, -1]].forEach(function (c) {
+      ctx.beginPath(); ctx.moveTo(c[0] + c[2] * 9, c[1]); ctx.lineTo(c[0], c[1]);
+      ctx.lineTo(c[0], c[1] + c[3] * 9); ctx.stroke();
+    });
+  } else if (style === 'deep') {
+    ctx.strokeStyle = 'rgba(131,153,172,.55)'; ctx.lineWidth = 1.6; rp(pad, 8);
+    ctx.strokeStyle = 'rgba(240,163,62,.26)'; ctx.lineWidth = 1; rp(pad + 4, 6);
+    ctx.fillStyle = 'rgba(233,241,247,.85)';
+    [[pad + 1, pad + 1], [w - pad - 1, pad + 1], [pad + 1, h - pad - 1], [w - pad - 1, h - pad - 1]].forEach(function (pt) {
+      ctx.beginPath(); ctx.arc(pt[0], pt[1], 1.6, 0, 6.2832); ctx.fill();
+    });
+  } else if (style === 'gate') {
+    ctx.strokeStyle = 'rgba(240,163,62,.75)'; ctx.lineWidth = 1.6;
+    const arc = function (cx, cy, a0, a1) { ctx.beginPath(); ctx.arc(cx, cy, 11, a0, a1); ctx.stroke(); };
+    arc(pad, pad, 0, Math.PI / 2);
+    arc(w - pad, pad, Math.PI / 2, Math.PI);
+    arc(w - pad, h - pad, Math.PI, Math.PI * 1.5);
+    arc(pad, h - pad, Math.PI * 1.5, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(240,163,62,.22)'; ctx.lineWidth = 1; rp(pad + 5, 5);
+  } else {
+    ctx.strokeStyle = 'rgba(240,163,62,.55)'; ctx.lineWidth = 1.2; rp(pad, 8);
+    ctx.strokeStyle = 'rgba(240,163,62,.20)'; ctx.lineWidth = 1; rp(pad + 4, 6);
+  }
 }
 function openFrameShop() { renderFrameShop(); $('#frameModal').classList.add('is-open'); }
 function closeFrameShop() { $('#frameModal').classList.remove('is-open'); }
@@ -7747,6 +7813,8 @@ function bindEvents() {
 
   const shopBtn = $('#frameShopBtn');
   if (shopBtn) shopBtn.addEventListener('click', openFrameShop);
+  const previewBtn = $('#framePreviewBtn');
+  if (previewBtn) previewBtn.addEventListener('click', openFrameShop);
   const frameClose = $('#frameClose');
   if (frameClose) frameClose.addEventListener('click', closeFrameShop);
   const frameList = $('#frameList');
