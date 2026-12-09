@@ -1,16 +1,29 @@
 name: supabase-keepalive
 
+# 免费版 Supabase 闲置 7 天会被自动暂停（子域不解析，前端报「连不上项目」）。
+# 每 6 天跑一次，留 1 天余量：一次 auth 健康检查 + 一次真实数据库查询。
+
 on:
   schedule:
-    - cron: '17 3 * * *'
+    - cron: '17 3 */6 * *'
   workflow_dispatch:
+
+env:
+  SB_URL: https://zrethhlpeikhimzywimz.supabase.co
+  SB_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpyZXRoaGxwZWlraGltenl3aW16Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5Nzc4NDcsImV4cCI6MjEwOTU1Mzg0N30.1g6b0OywWjNP9ncGk45-4SVpVIJ_FWnfrH0cORIqhxg
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase auth health
+      - name: Auth health
         run: |
-          code=$(curl -s -o /tmp/health -w '%{http_code}' -m 30 'https://zrethhlpeikhimzywimz.supabase.co/auth/v1/health' -H 'apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpyZXRoaGxwZWlraGltenl3aW16Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5Nzc4NDcsImV4cCI6MjEwOTU1Mzg0N30.1g6b0OywWjNP9ncGk45-4SVpVIJ_FWnfrH0cORIqhxg')
-          echo "HTTP $code"
+          code=$(curl -s -o /tmp/health -w '%{http_code}' -m 30 "$SB_URL/auth/v1/health" -H "apikey: $SB_KEY")
+          echo "health $code"
+          test "$code" = "200"
+      - name: Query leaderboard
+        run: |
+          code=$(curl -s -o /tmp/lb -w '%{http_code}' -m 30 "$SB_URL/rest/v1/leaderboard?select=nick&limit=1" -H "apikey: $SB_KEY")
+          echo "rest $code"
+          cat /tmp/lb
           test "$code" = "200"
