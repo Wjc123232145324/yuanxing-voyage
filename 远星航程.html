@@ -2554,7 +2554,16 @@ function migrateState(parsed) {
   base.missions = (Array.isArray(parsed.missions) ? parsed.missions : []).filter(function (m) {
     return m && typeof m === 'object' && typeof m.title === 'string' && m.title.trim();
   }).map(function (m, i) {
-    return { id: m.id || 'legacy-m-' + i, title: m.title.trim().slice(0, 40), est: Math.max(1, Number(m.est) || 1), done: !!m.done };
+    return {
+      id: m.id || 'legacy-m-' + i,
+      title: m.title.trim().slice(0, 40),
+      est: Math.max(1, Number(m.est) || 1),
+      done: !!m.done,
+      // 迁移时必须保留科目与时间戳：丢了会导致刷新后任务标签消失、当前任务退回「综合」
+      tag: (typeof m.tag === 'string' && ['综合','数学','语文','英语','物理','化学','生物'].indexOf(m.tag) >= 0) ? m.tag : '综合',
+      createdAt: Number(m.createdAt) || Date.now(),
+      doneAt: m.done ? (Number(m.doneAt) || null) : null
+    };
   });
 
   if (base.currentTaskId && !base.missions.some(function (m) { return m.id === base.currentTaskId; })) {
@@ -5658,6 +5667,7 @@ let cloudAccountName = '';
 let cloudIsTest = false;
 let cloudAfterSignInAt = 0;
 let cloudMergePending = false;
+let cloudMergeOpen = false; // 合并预览弹窗打开期间，禁止自动上传覆盖云端
 let syncStatus = { state: 'idle', text: '已同步' };
 function isTestAccount() { return cloudIsTest || !!(cloudUser && cloudUser.id === TEST_ACCOUNT_ID); }
 let cloudAuthBusy = false;
@@ -5831,6 +5841,8 @@ function cloudNetText(message, fallback) {
 
 function pushCloud(quiet, doneText, busyText) {
   if (!cloudClient || !cloudUser) return Promise.resolve(false);
+  // 自动上传（quiet）遇到待合并/预览打开时直接放弃；手动点「上传」不受影响
+  if (quiet && (cloudMergePending || cloudMergeOpen)) return Promise.resolve(false);
   cancelCloudPush();
   const btn = $('#cloudPushBtn');
   if (btn) btn.disabled = true;
@@ -6137,6 +6149,7 @@ function showMergePreview(remoteData, updatedAt) {
   }
   lines.push('不会覆盖任何一边的记录；确认后会先自动留一份快照，再同步到云端。');
   cancelCloudPush();
+  cloudMergeOpen = true;
   setSyncStatus('wait', '待合并', '确认合并预览后才会写入云端', '');
   openModal({
     title: '合并本地与云端航程？',
@@ -6145,10 +6158,12 @@ function showMergePreview(remoteData, updatedAt) {
     confirmClass: 'btn btn-primary',
     cancelText: '先不合并',
     onCancel: function () {
+      cloudMergeOpen = false;
       setSyncStatus('wait', '未合并', '已保留本地数据；可在云端账号里手动上传或恢复', '');
       showToast('已保留本地数据，未合并云端。');
     },
     onConfirm: function () {
+      cloudMergeOpen = false;
       cancelCloudPush();
       saveSyncSnapshot('登录合并前');
       S = migrateState(pv.merged);
@@ -6221,6 +6236,8 @@ function afterSignIn() {
 
 function scheduleCloudPush() {
   if (!cloudClient || !cloudUser) return;
+  // 合并未完成前不许自动上传：否则本地一份数据会先覆盖云端，合并就失去意义
+  if (cloudMergePending || cloudMergeOpen) return;
   if (cloudPushTimer) clearTimeout(cloudPushTimer);
   cloudPushTimer = setTimeout(function () { cloudPushTimer = null; pushCloud(true); }, 3200);
 }
@@ -7796,6 +7813,7 @@ function bindEvents() {
       cloudAccountName = '';
       cloudIsTest = false;
       cloudMergePending = false;
+      cloudMergeOpen = false;
       syncStatus = { state: 'idle', text: '' };
       cancelCloudPush();
       setCloudAuthMode('login');
