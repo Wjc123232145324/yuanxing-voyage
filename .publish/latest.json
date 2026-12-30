@@ -1,5 +1,5 @@
-version=v55
-url=https://aka.doubaocdn.com/s/kVYGrEF3nt
-sha1=5b0c752a223e4268563383014ecaa73c1717d910
-bytes=595651
-note=休整中重载后继续走表并自动结算；备注框 Esc 先失焦；中断草稿保留科目
+version=v56
+url=https://aka.doubaocdn.com/s/fcNkPG2YSS
+sha1=379dba45c4d26bf4327e808717a3f2e8466ee130
+bytes=596353
+note=计时或休整中禁止恢复快照；草稿记为返航补科目；休整结算后回到航线
