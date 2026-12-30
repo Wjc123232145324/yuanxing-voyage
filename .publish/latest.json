@@ -1,5 +1,5 @@
-version=v57
-url=https://aka.doubaocdn.com/s/TMkpVV9dUU
-sha1=8d7363f8d38a114ca87a774383500d6e684fed92
-bytes=598713
-note=打捞里程口径统一并加2分钟门槛；完成与打捞互斥；设置项迁移归一；覆盖导入保留引导标记
+version=v58
+url=https://aka.doubaocdn.com/s/7mxuf0K7rw
+sha1=561b38c1f60df1fb3ae14c8079232e2dabe91953
+bytes=603091
+note=合并导入按id补全字段不再丢备注与打捞状态；计时中改认领任务结算归新任务；命令面板忽略输入法选字按键
