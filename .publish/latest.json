@@ -1,5 +1,5 @@
-version=v54
-url=https://aka.doubaocdn.com/s/qqVqlYjduE
-sha1=af9510f2a77ad13b0cd507e24425507efab8385c
-bytes=594866
-note=修复任务迁移丢失科目与时间戳；合并未完成前禁止自动上传覆盖云端
+version=v55
+url=https://aka.doubaocdn.com/s/kVYGrEF3nt
+sha1=5b0c752a223e4268563383014ecaa73c1717d910
+bytes=595651
+note=休整中重载后继续走表并自动结算；备注框 Esc 先失焦；中断草稿保留科目
