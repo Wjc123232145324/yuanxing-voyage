@@ -1,5 +1,5 @@
-version=v56
-url=https://aka.doubaocdn.com/s/fcNkPG2YSS
-sha1=379dba45c4d26bf4327e808717a3f2e8466ee130
-bytes=596353
-note=计时或休整中禁止恢复快照；草稿记为返航补科目；休整结算后回到航线
+version=v57
+url=https://aka.doubaocdn.com/s/agFSW8R4Nh
+sha1=8d7363f8d38a114ca87a774383500d6e684fed92
+bytes=598713
+note=打捞里程口径统一并加2分钟门槛；完成与打捞互斥；设置项迁移归一；覆盖导入保留引导标记
