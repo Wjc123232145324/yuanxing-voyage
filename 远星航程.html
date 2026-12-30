@@ -2513,6 +2513,11 @@ function migrateState(parsed) {
   base.secondGuideDone = !!parsed.secondGuideDone;
   base.mode = parsed.mode === 'rest' ? 'rest' : 'voyage';
   base.rest = parsed.rest && typeof parsed.rest === 'object' ? parsed.rest : null;
+  if (base.rest && (!(Number(base.rest.plannedSec) > 0) || !(Number(base.rest.startedAt) > 0))) {
+    // 脏存档/导入的残缺休整状态直接丢弃，否则表盘会算出 NaN
+    base.rest = null;
+    base.mode = 'voyage';
+  }
   base.active = parsed.active && typeof parsed.active === 'object' ? parsed.active : null;
   if (base.active && (!(Number(base.active.plannedSec) >= 60) || !base.active.running)) {
     // 计时状态不跨会话恢复，避免把休眠时间算成专注
@@ -7299,6 +7304,7 @@ function writeDraft() {
       elapsed: elapsed,
       taskId: S.active.taskId || null,
       taskTitle: S.active.taskTitle || '未指派任务',
+      taskTag: S.active.taskTag || currentTaskTag(),
       start: S.active.startAt || Date.now()
     }));
   } catch {}
@@ -7344,7 +7350,8 @@ function draftResume(d) {
     pausedMs: 0,
     pauseStart: 0,
     taskId: d.taskId || null,
-    taskTitle: d.taskTitle || '未指派任务'
+    taskTitle: d.taskTitle || '未指派任务',
+    taskTag: d.taskTag || currentTaskTag()
   };
   S.mode = 'voyage';
   S.rest = null;
@@ -7964,6 +7971,12 @@ function bindEvents() {
     save();
     setupPresence();
     showToast(v ? '舰名已改为 ' + v + '。' : '舰名已清空，显示为「舰长」。');
+  });
+
+  const memoInput = $('#cardMemo');
+  if (memoInput) memoInput.addEventListener('keydown', function (e) {
+    // 全局 keydown 对输入框直接 return，所以这里单独处理：先退出输入框，再按一次 Esc 才关弹窗
+    if (e.key === 'Escape') { e.stopPropagation(); memoInput.blur(); }
   });
 
   const memoSave = $('#cardMemoSave');
@@ -9616,6 +9629,9 @@ function boot() {
     // 页面被关闭或整页重载，等同于离开驾驶位
     finishTimer(false, '页面关闭');
   } else if (S.active) {
+    beginTicking();
+  } else if (S.rest) {
+    // 休整中重载/刷新：之前没人重启 tick，表盘会冻结、也不会自动结算
     beginTicking();
   }
 
