@@ -2799,6 +2799,14 @@ function tagOfTask(id) {
 function draftTag(d) {
   return (d && d.taskTag) || tagOfTask(d && d.taskId) || '综合';
 }
+// 计时/暂停中改认领任务：进行中的这一段要跟着改归属，否则结算会记到旧任务上
+function syncActiveTask() {
+  const a = S.active;
+  if (!a) return;
+  a.taskId = S.currentTaskId || null;
+  a.taskTitle = currentTaskTitle();
+  a.taskTag = currentTaskTag();
+}
 /* ---------- 休整（娱乐模式） ---------- */
 function restElapsed() {
   const r = S.rest;
@@ -7758,6 +7766,7 @@ function bindEvents() {
       return;
     }
     S.currentTaskId = v || null;
+    syncActiveTask();
     save();
     renderVoyage();
     renderMissions();
@@ -7905,6 +7914,7 @@ function bindEvents() {
       showToast(m.done ? '任务已完成：' + m.title : '已恢复为待办');
     } else if (act === 'set') {
       S.currentTaskId = id;
+      syncActiveTask();
       save();
       renderMissions();
       renderVoyage();
@@ -7912,7 +7922,8 @@ function bindEvents() {
     } else if (act === 'del') {
       openModal({
         title: '删除这个任务？',
-        body: '「' + m.title + '」会从清单里移除，已经产生的航段记录不受影响。',
+        body: '「' + m.title + '」会从清单里移除，已经产生的航段记录不受影响。' +
+          (S.active && S.active.taskId === id ? '进行中的这一段航程仍会记在这个任务上。' : ''),
         confirmText: '删除',
         onConfirm: function () {
           S.missions = S.missions.filter(function (x) { return x.id !== id; });
@@ -7930,6 +7941,7 @@ function bindEvents() {
   $('#activeMissionBar').addEventListener('click', function (e) {
     if (!e.target.closest('button[data-act="clear-current"]')) return;
     S.currentTaskId = null;
+    syncActiveTask();
     save();
     renderMissions();
     renderVoyage();
@@ -8175,21 +8187,91 @@ function bindEvents() {
   function sessionSig(x) {
     return [x.taskId || '', x.taskTitle || '', x.plannedSec || 0, Math.round((x.start || 0) / 60000)].join('|');
   }
+  function realId(x) {
+    const id = x && x.id;
+    // migrateState 会给缺 id 的旧数据补 legacy-N，这种按位置编的 id 不能当「同一段航程」的凭据
+    return (typeof id === 'string' && id && id.indexOf('legacy-') !== 0) ? id : '';
+  }
+  function fillMissingSession(local, remote) {
+    // 只能靠粗签名认亲的旧数据：只补本地缺的字段，不动完成/打捞状态（同分钟同任务可能是两段不同的航程）
+    if (!local.note && remote.note) local.note = remote.note;
+    if (!local.reason && remote.reason) local.reason = remote.reason;
+    if (!local.tag && remote.tag) local.tag = remote.tag;
+    if ((!local.taskTitle || local.taskTitle === '未指派任务') && remote.taskTitle) local.taskTitle = remote.taskTitle;
+    if (!local.taskId && remote.taskId) local.taskId = remote.taskId;
+    if (!syncNum(local.focusSec) && syncNum(remote.focusSec)) local.focusSec = syncNum(remote.focusSec);
+    if (!syncNum(local.plannedSec) && syncNum(remote.plannedSec)) local.plannedSec = syncNum(remote.plannedSec);
+    return local;
+  }
+  function fillMissingMission(local, remote) {
+    if (local.done && !local.doneAt && remote.doneAt) local.doneAt = remote.doneAt;
+    if (!local.tag && remote.tag) local.tag = remote.tag;
+    return local;
+  }
   function mergeImport(migrated) {
     backupBeforeImport();
-    const sigs = {};
-    S.sessions.forEach(function (x) { sigs[sessionSig(x)] = 1; });
-    let addedSession = 0;
-    migrated.sessions.forEach(function (x) {
+    const byId = {}, bySig = {};
+    S.sessions.forEach(function (x, i) {
+      const rid = realId(x);
+      if (rid && byId[rid] === undefined) byId[rid] = i;
       const k = sessionSig(x);
-      if (!sigs[k]) { sigs[k] = 1; S.sessions.push(x); addedSession += 1; }
+      if (bySig[k] === undefined) bySig[k] = i;
+    });
+    let addedSession = 0, mergedSession = 0;
+    (migrated.sessions || []).forEach(function (x) {
+      if (!x) return;
+      const rid = realId(x);
+      if (rid && byId[rid] !== undefined) {
+        // 同一段航程：按字段合并，导入文件里的备注、科目、完成与打捞状态都补进来
+        const idx = byId[rid];
+        const before = JSON.stringify(S.sessions[idx]);
+        S.sessions[idx] = mergeSession(S.sessions[idx], x);
+        if (JSON.stringify(S.sessions[idx]) !== before) mergedSession += 1;
+        return;
+      }
+      const k = sessionSig(x);
+      const sIdx = bySig[k];
+      if (sIdx !== undefined && (!rid || !realId(S.sessions[sIdx]))) {
+        const before = JSON.stringify(S.sessions[sIdx]);
+        fillMissingSession(S.sessions[sIdx], x);
+        if (JSON.stringify(S.sessions[sIdx]) !== before) mergedSession += 1;
+        return;
+      }
+      // 真实 id 不同、或本机没有同签名记录：这是另一段航程，不能当重复丢掉
+      S.sessions.push(x);
+      if (rid && byId[rid] === undefined) byId[rid] = S.sessions.length - 1;
+      if (bySig[k] === undefined) bySig[k] = S.sessions.length - 1;
+      addedSession += 1;
     });
     S.sessions.sort(function (a, b) { return a.start - b.start; });
-    const titles = {};
-    S.missions.forEach(function (m) { titles[m.title] = 1; });
-    let addedMission = 0;
-    migrated.missions.forEach(function (m) {
-      if (!titles[m.title]) { titles[m.title] = 1; S.missions.push(m); addedMission += 1; }
+    const byMissionId = {}, byTitle = {};
+    S.missions.forEach(function (m, i) {
+      const rid = realId(m);
+      if (rid && byMissionId[rid] === undefined) byMissionId[rid] = i;
+      if (byTitle[m.title] === undefined) byTitle[m.title] = i;
+    });
+    let addedMission = 0, mergedMission = 0;
+    (migrated.missions || []).forEach(function (m) {
+      if (!m) return;
+      const rid = realId(m);
+      if (rid && byMissionId[rid] !== undefined) {
+        const idx = byMissionId[rid];
+        const before = JSON.stringify(S.missions[idx]);
+        S.missions[idx] = mergeMission(S.missions[idx], m);
+        if (JSON.stringify(S.missions[idx]) !== before) mergedMission += 1;
+        return;
+      }
+      const tIdx = byTitle[m.title];
+      if (tIdx !== undefined && (!rid || !realId(S.missions[tIdx]))) {
+        const before = JSON.stringify(S.missions[tIdx]);
+        fillMissingMission(S.missions[tIdx], m);
+        if (JSON.stringify(S.missions[tIdx]) !== before) mergedMission += 1;
+        return;
+      }
+      S.missions.push(m);
+      if (rid && byMissionId[rid] === undefined) byMissionId[rid] = S.missions.length - 1;
+      if (byTitle[m.title] === undefined) byTitle[m.title] = S.missions.length - 1;
+      addedMission += 1;
     });
     const restSigs = {};
     S.rests.forEach(function (r) { restSigs[Math.round((r.start || 0) / 60000) + '|' + (r.restSec || 0)] = 1; });
@@ -8204,7 +8286,11 @@ function bindEvents() {
     renderAll();
     renderMute();
     setView('voyage');
-    showToast('已合并，新增 ' + addedSession + ' 条航段、' + addedMission + ' 个任务' + (addedRest ? '、' + addedRest + ' 条休整' : '') + '；原有记录与设置保持不变。');
+    const filled = [];
+    if (mergedSession) filled.push(mergedSession + ' 条航段');
+    if (mergedMission) filled.push(mergedMission + ' 个任务');
+    showToast('已合并，新增 ' + addedSession + ' 条航段、' + addedMission + ' 个任务' + (addedRest ? '、' + addedRest + ' 条休整' : '') +
+      (filled.length ? '；另有 ' + filled.join('、') + ' 与本机记录是同一条，已补全字段' : '') + '；原有记录与设置保持不变。');
   }
   function applyImport(migrated) {
     backupBeforeImport();
@@ -8463,6 +8549,8 @@ function bindEvents() {
       return;
     }
     if (!commandOpen) return;
+    // 中文输入法选字时的 Enter / 方向键属于候选框，不能当成命令面板的按键
+    if (e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
