@@ -2505,6 +2505,19 @@ function migrateState(parsed) {
   base.settings.duration = clamp(Number(base.settings.duration) || 25, 5, 90);
   base.settings.dailyGoal = clamp(Number(base.settings.dailyGoal) || 120, 30, 720);
   base.settings.restDuration = clamp(Number(base.settings.restDuration) || 15, 5, 45);
+  // 脏存档/导入的设置项归一：音量夹到滑块范围（0–80，0 视为静音），布尔项不接受 "false" 这类字符串，坏日期直接清空
+  const volNum = Number(base.settings.volume);
+  base.settings.volume = Number.isFinite(volNum) ? clamp(Math.round(volNum), 0, 80) : DEFAULT_SETTINGS.volume;
+  const boolOf = function (v, d) {
+    if (v === true || v === 'true' || v === 1 || v === '1') return true;
+    if (v === false || v === 'false' || v === 0 || v === '0') return false;
+    return !!d;
+  };
+  ['strict', 'sound', 'scene', 'muted', 'notify'].forEach(function (k) {
+    base.settings[k] = boolOf(base.settings[k], DEFAULT_SETTINGS[k]);
+  });
+  const gd = typeof base.settings.goalDate === 'string' ? base.settings.goalDate : '';
+  base.settings.goalDate = /^\d{4}-\d{2}-\d{2}$/.test(gd) && !isNaN(new Date(gd + 'T23:59:59').getTime()) ? gd : '';
 
   base.currentTaskId = parsed.currentTaskId || null;
   base.shipSeen = Math.max(1, Number(parsed.shipSeen) || 1);
@@ -2540,7 +2553,8 @@ function migrateState(parsed) {
       completed: !!s.completed,
       reason: typeof s.reason === 'string' ? s.reason : '',
       note: typeof s.note === 'string' ? s.note : '',
-      salvaged: !!s.salvaged
+      // 完成与打捞互斥：已完成段不再保留打捞标记，避免里程被重复折算
+      salvaged: !s.completed && !!s.salvaged
     };
   });
   base.rests = (Array.isArray(parsed.rests) ? parsed.rests : []).filter(function (r) {
@@ -2697,13 +2711,20 @@ function saveSoon() {
 }
 
 /* ---------- 派生指标 ---------- */
+// 里程口径唯一出处：完成段全额、打捞段折半；两者互斥（完成优先），其余不计里程
+function lySecOf(s) {
+  const sec = Number(s && s.focusSec) || 0;
+  if (s && s.completed) return sec;
+  return s && s.salvaged ? sec / 2 : 0;
+}
+// 不足 2 分钟的残骸折算不出里程（floor(sec/120)=0），不允许打捞，避免白扣星屑
+const SALVAGE_MIN_SEC = 120;
 function computeMetrics() {
   const done = S.sessions.filter(function (s) { return s.completed; });
   const doneSec = done.reduce(function (a, s) { return a + (s.focusSec || 0); }, 0);
   const allSec = S.sessions.reduce(function (a, s) { return a + (s.focusSec || 0); }, 0);
   const doneMin = doneSec / 60;
-  const salvageSec = S.sessions.reduce(function (a, s) { return a + (s.salvaged ? (s.focusSec || 0) / 2 : 0); }, 0);
-  const totalLy = Math.floor((doneSec + salvageSec) / 60);
+  const totalLy = Math.floor(S.sessions.reduce(function (a, s) { return a + lySecOf(s); }, 0) / 60);
   const doneCount = done.length;
   const abortedCount = S.sessions.length - doneCount;
   const maxSegMin = done.reduce(function (a, s) { return Math.max(a, (s.focusSec || 0) / 60); }, 0);
@@ -3273,7 +3294,7 @@ function copyVoyageLink() {
     text = '我的' + PROFILE.n + '船长档案：' + st.cur.name + '，累计专注 ' + titleMinutes(m.allMin) + '，' + link;
   } else if (lastCardKind === 'weekly') {
     const wk = weeklySummary();
-    text = '我的' + PROFILE.n + '本周：+' + Math.round(wk.totalMin) + ' ly，完成 ' + wk.completed + ' 段，' + link;
+    text = '我的' + PROFILE.n + '本周：+' + Math.round(wk.lyMin) + ' ly，完成 ' + wk.completed + ' 段，' + link;
   } else {
     const ly = lastCard ? (Number(S.sessions.length ? S.sessions[S.sessions.length - 1].focusSec : 0) / 60) : 0;
     text = '我在「' + PROFILE.n + '」飞了 ' + Math.round(ly) + ' 光年，' + link;
@@ -4413,7 +4434,7 @@ function renderMissions() {
 let logFilter = 'all';
 function metricsAt(session) {
   const done = S.sessions.filter(function (s) { return s.completed && s.end <= session.end; });
-  const totalLy = Math.floor(done.reduce(function (a, s) { return a + (s.focusSec || 0); }, 0) / 60);
+  const totalLy = Math.floor(S.sessions.reduce(function (a, s) { return a + (s.end <= session.end ? lySecOf(s) : 0); }, 0) / 60);
   let sectorIdx = 0;
   SECTORS.forEach(function (sec, i) { if (totalLy >= sec.need) sectorIdx = i; });
   const daySet = {};
@@ -4457,8 +4478,7 @@ function renderLog() {
 
   const html = Object.keys(groups).sort().reverse().map(function (k) {
     const items = groups[k];
-    const sumSec = items.filter(function (s) { return s.completed; })
-      .reduce(function (a, s) { return a + s.focusSec; }, 0);
+    const sumSec = items.reduce(function (a, s) { return a + lySecOf(s); }, 0);
     const parts = k.split('-').map(Number);
     const ts = new Date(parts[0], parts[1] - 1, parts[2]);
     let out = '<div class="log-day"><div class="log-day-hd"><span>' +
@@ -4467,6 +4487,8 @@ function renderLog() {
     items.forEach(function (s) {
       const planMin = Math.round((s.plannedSec || 0) / 60);
       const offMin = Math.round((s.focusSec || 0) / 60);
+      const lyTxt = s.completed ? '+' + Math.floor(s.focusSec / 60) + ' ly'
+        : (s.salvaged ? '+' + Math.floor((s.focusSec || 0) / 120) + ' ly（已打捞）' : '不计里程');
       const subTxt = !s.completed
         ? ('计划 ' + planMin + ' 分钟，中断')
         : (Math.abs((s.focusSec || 0) - (s.plannedSec || 0)) >= 60 ? ('计划 ' + planMin + ' 分钟，实航 ' + offMin + ' 分钟') : '');
@@ -4474,13 +4496,13 @@ function renderLog() {
         '<div class="log-time">' + clockOf(s.start) + '</div>' +
         '<div class="log-main"><div class="log-task">' + escapeHTML(s.taskTitle || '未指派任务') +
         (subTxt ? '<span class="sub">' + subTxt + '</span>' : '') +
-        '<span class="sub-mobile">专注 ' + fmtClock(s.focusSec) + '，' + (s.completed ? '+' + Math.floor(s.focusSec / 60) + ' ly' : '不计里程') + '</span>' +
+        '<span class="sub-mobile">专注 ' + fmtClock(s.focusSec) + '，' + lyTxt + '</span>' +
         '</div>' + (s.note ? '<span class="log-note">“' + escapeHTML(s.note) + '”</span>' : '') + '</div>' +
         '<div class="log-dur">' + fmtClock(s.focusSec) + '</div>' +
-        '<div class="log-ly">' + (s.completed ? '+' + Math.floor(s.focusSec / 60) + ' ly' : '0 ly') + '</div>' +
+        '<div class="log-ly">' + (s.completed ? '+' + Math.floor(s.focusSec / 60) + ' ly' : (s.salvaged ? '+' + Math.floor((s.focusSec || 0) / 120) + ' ly' : '0 ly')) + '</div>' +
         '<div class="log-state' + (s.completed ? '' : ' is-abort') + '">' +
         (s.completed ? '完成' : (s.reason || '紧急返航')) + '</div>' +
-        (!s.completed ? '<button class="log-salvage' + (s.salvaged ? ' is-done' : '') + '" type="button" data-salvage="' + s.id + '">' +
+        (!s.completed && (s.salvaged || (s.focusSec || 0) >= SALVAGE_MIN_SEC) ? '<button class="log-salvage' + (s.salvaged ? ' is-done' : '') + '" type="button" data-salvage="' + s.id + '">' +
           (s.salvaged ? '已回收 +' + Math.floor((s.focusSec || 0) / 120) + ' ly' : '打捞残骸 10 星屑') + '</button>' : '') +
         '</div>';
     });
@@ -4797,9 +4819,11 @@ function weeklySummary() {
   const bestHour = hours.indexOf(Math.max.apply(null, hours));
   const hasHour = hours.some(function (v) { return v > 0; });
   const topReason = Object.keys(reasons).sort(function (a, b) { return reasons[b] - reasons[a]; })[0] || '';
-  return { days: days, totalMin: totalMin, completed: completed, aborts: aborts,
+  // 里程与主统计同口径（打捞段折半），但专注分钟 totalMin 只算完成段，柱状图不被污染
+  const lyMin = list.reduce(function (a, x) { return a + lySecOf(x) / 60; }, 0);
+  return { days: days, totalMin: totalMin, lyMin: lyMin, completed: completed, aborts: aborts,
     longest: longest, from: from, to: now, bestHour: bestHour, hasHour: hasHour,
-    topReason: topReason, totalLy: Math.floor(totalMin) };
+    topReason: topReason, totalLy: Math.floor(lyMin) };
 }
 
 function weeklyCheckData() {
@@ -4896,7 +4920,7 @@ function buildWeeklyCard() {
 
   ctx.fillStyle = '#E9F1F7';
   ctx.font = '600 118px ' + mono;
-  const numText = '+' + Math.round(wk.totalMin);
+  const numText = '+' + Math.round(wk.lyMin);
   ctx.fillText(numText, 96, 440);
   const numW = ctx.measureText(numText).width;
   ctx.fillStyle = 'rgba(131,153,172,.95)';
@@ -4973,7 +4997,7 @@ function showWeeklyCard() {
   const memoRow = $('#cardMemoRow');
   if (memoRow) memoRow.hidden = true;
   $('#cardImg').src = cvs.toDataURL('image/png');
-  const note = '本周 +' + Math.round(wk.totalMin) + ' ly，完成 ' + wk.completed + ' 段，中断 ' + wk.aborts + ' 次' +
+  const note = '本周 +' + Math.round(wk.lyMin) + ' ly，完成 ' + wk.completed + ' 段，中断 ' + wk.aborts + ' 次' +
     (wk.hasHour ? '，最佳 ' + pad2(wk.bestHour * 2) + '–' + pad2(wk.bestHour * 2 + 2) + ' 点' : '');
   lastTaskNote = note;
   const noteEl = $('#cardNote');
@@ -5975,8 +5999,7 @@ function todayLy() {
   let sec = 0;
   S.sessions.forEach(function (x) {
     if (dayKey(x.end) !== k) return;
-    if (x.completed) sec += (x.focusSec || 0);
-    if (x.salvaged) sec += (x.focusSec || 0) / 2;
+    sec += lySecOf(x);
   });
   return Math.floor(sec / 60);
 }
@@ -5988,8 +6011,7 @@ function weekLy() {
   let sec = 0;
   S.sessions.forEach(function (x) {
     if (!x.end || x.end < start) return;
-    if (x.completed) sec += (x.focusSec || 0);
-    if (x.salvaged) sec += (x.focusSec || 0) / 2;
+    sec += lySecOf(x);
   });
   return Math.floor(sec / 60);
 }
@@ -6047,7 +6069,8 @@ function mergeSession(local, remote) {
   base.focusSec = Math.max(syncNum(local.focusSec), syncNum(remote.focusSec));
   base.plannedSec = Math.max(syncNum(local.plannedSec), syncNum(remote.plannedSec));
   base.completed = !!(local.completed || remote.completed);
-  base.salvaged = !!(local.salvaged || remote.salvaged);
+  // 完成与打捞互斥：任一侧已完成就不再算打捞，否则里程会被重复折算
+  base.salvaged = !base.completed && !!(local.salvaged || remote.salvaged);
   base.taskTitle = local.taskTitle || remote.taskTitle || '未指派任务';
   base.tag = local.tag || remote.tag || '综合';
   base.note = local.note || remote.note || '';
@@ -6976,7 +6999,7 @@ function ensureCtx() {
 }
 
 function applyVolume() {
-  if (master && AC) master.gain.setTargetAtTime(S.settings.volume / 100, AC.currentTime, 0.08);
+  if (master && AC) master.gain.setTargetAtTime(clamp(Number(S.settings.volume) || 0, 0, 80) / 100, AC.currentTime, 0.08);
 }
 
 function tone(freq, dur, delay, vol, type) {
@@ -8185,7 +8208,14 @@ function bindEvents() {
   }
   function applyImport(migrated) {
     backupBeforeImport();
+    // 覆盖导入只换记录，不该让新手引导重新出现、也不该把已见过的舰体等级打回去
+    const keepGuide = !!S.guideDone, keepLogin = !!S.loginGuideDone, keepSecond = !!S.secondGuideDone;
+    const keepShip = Math.max(1, Number(S.shipSeen) || 1);
     S = migrated;
+    S.guideDone = keepGuide || !!S.guideDone;
+    S.loginGuideDone = keepLogin || !!S.loginGuideDone;
+    S.secondGuideDone = keepSecond || !!S.secondGuideDone;
+    S.shipSeen = Math.max(keepShip, Number(S.shipSeen) || 1);
     S.active = null;
     S.rest = null;
     if (S.mode === 'rest') S.mode = 'voyage';
@@ -8279,6 +8309,7 @@ function bindEvents() {
       const sid = sv.getAttribute('data-salvage');
       const target = S.sessions.filter(function (x) { return x.id === sid; })[0];
       if (!target || target.completed || target.salvaged) return;
+      if ((target.focusSec || 0) < SALVAGE_MIN_SEC) { showToast('不足 2 分钟，没有可折算的残骸。'); return; }
       const sameDay = S.sessions.some(function (x) { return x.salvaged && dayKey(x.end) === dayKey(target.end); });
       if (sameDay) { showToast('今天已经打捞过一次了，明天再来。'); return; }
       if ((S.stars || 0) < 10) { showToast('星屑不够，先休整拾几颗星。'); return; }
