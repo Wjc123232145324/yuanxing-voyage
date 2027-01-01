@@ -2585,7 +2585,8 @@ function migrateState(parsed) {
     };
   });
 
-  if (base.currentTaskId && !base.missions.some(function (m) { return m.id === base.currentTaskId; })) {
+  // 当前任务必须是一个存在的、未完成的任务：已完成的任务在下拉里不出现，挂着它只会在结算时误报「进度 n/m 段」
+  if (base.currentTaskId && !base.missions.some(function (m) { return m.id === base.currentTaskId && !m.done; })) {
     base.currentTaskId = null;
   }
   base.stars = Math.max(0, Number(parsed.stars) || 0);
@@ -2806,6 +2807,7 @@ function syncActiveTask() {
   a.taskId = S.currentTaskId || null;
   a.taskTitle = currentTaskTitle();
   a.taskTag = currentTaskTag();
+  writeDraft(); // 崩溃恢复用的草稿也同步成新归属，避免残留旧草稿带回旧任务
 }
 /* ---------- 休整（娱乐模式） ---------- */
 function restElapsed() {
@@ -6122,14 +6124,20 @@ function mergeList(remoteList, localList, keyOf, mergeFn) {
   return Object.keys(map).map(function (k) { return map[k]; });
 }
 
+// migrateState 会给缺 id 的旧数据补 legacy-N（按下标编的），这种 id 不能当「同一条记录」的身份凭据，要退回内容指纹
+function realId(x) {
+  const id = x && x.id;
+  return (typeof id === 'string' && id && id.indexOf('legacy-') !== 0) ? id : '';
+}
+
 function mergeVoyageData(remoteData) {
   const remote = migrateState(remoteData || {});
   const local = S;
-  const sessionKey = function (x) { return x.id || ('s' + syncNum(x.start) + '|' + syncNum(x.end)); };
-  const restKey = function (x) { return x.id || ('r' + Math.round(syncNum(x.start) / 60000) + '|' + syncNum(x.restSec)); };
+  const sessionKey = function (x) { return realId(x) || ('s' + syncNum(x.start) + '|' + syncNum(x.end)); };
+  const restKey = function (x) { return realId(x) || ('r' + Math.round(syncNum(x.start) / 60000) + '|' + syncNum(x.restSec)); };
   const sessionList = mergeList(remote.sessions, local.sessions, sessionKey, mergeSession)
     .sort(function (a, b) { return syncNum(a.start) - syncNum(b.start); });
-  const missionList = mergeList(remote.missions, local.missions, function (x) { return x.id || x.title; }, mergeMission);
+  const missionList = mergeList(remote.missions, local.missions, function (x) { return realId(x) || ('m|' + x.title); }, mergeMission);
   const restList = mergeList(remote.rests, local.rests, restKey, mergeRest)
     .sort(function (a, b) { return syncNum(a.start) - syncNum(b.start); }).slice(-400);
 
@@ -6140,7 +6148,7 @@ function mergeVoyageData(remoteData) {
   });
   const frames = Array.from(new Set((local.frames || []).concat(remote.frames || [])));
   const currentTaskId = [local.currentTaskId, remote.currentTaskId].filter(function (id) {
-    return id && missionList.some(function (m) { return m.id === id; });
+    return id && missionList.some(function (m) { return m.id === id && !m.done; });
   })[0] || null;
 
   return {
@@ -6166,9 +6174,9 @@ function flushPendingCloudSync() {
 function mergePreviewDetails(remoteData) {
   const remote = migrateState(remoteData || {});
   const merged = mergeVoyageData(remoteData);
-  const sessionKey = function (x) { return x.id || ('s' + syncNum(x.start) + '|' + syncNum(x.end)); };
-  const missionKey = function (x) { return x.id || x.title; };
-  const restKey = function (x) { return x.id || ('r' + Math.round(syncNum(x.start) / 60000) + '|' + syncNum(x.restSec)); };
+  const sessionKey = function (x) { return realId(x) || ('s' + syncNum(x.start) + '|' + syncNum(x.end)); };
+  const missionKey = function (x) { return realId(x) || ('m|' + x.title); };
+  const restKey = function (x) { return realId(x) || ('r' + Math.round(syncNum(x.start) / 60000) + '|' + syncNum(x.restSec)); };
   const localSessionKeys = new Set(S.sessions.map(sessionKey));
   const localMissionKeys = new Set(S.missions.map(missionKey));
   const localRestKeys = new Set(S.rests.map(restKey));
@@ -8186,11 +8194,6 @@ function bindEvents() {
   }
   function sessionSig(x) {
     return [x.taskId || '', x.taskTitle || '', x.plannedSec || 0, Math.round((x.start || 0) / 60000)].join('|');
-  }
-  function realId(x) {
-    const id = x && x.id;
-    // migrateState 会给缺 id 的旧数据补 legacy-N，这种按位置编的 id 不能当「同一段航程」的凭据
-    return (typeof id === 'string' && id && id.indexOf('legacy-') !== 0) ? id : '';
   }
   function fillMissingSession(local, remote) {
     // 只能靠粗签名认亲的旧数据：只补本地缺的字段，不动完成/打捞状态（同分钟同任务可能是两段不同的航程）
