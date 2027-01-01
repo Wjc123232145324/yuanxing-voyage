@@ -1,5 +1,5 @@
-version=v58
-url=https://aka.doubaocdn.com/s/7mxuf0K7rw
-sha1=561b38c1f60df1fb3ae14c8079232e2dabe91953
-bytes=603091
-note=合并导入按id补全字段不再丢备注与打捞状态；计时中改认领任务结算归新任务；命令面板忽略输入法选字按键
+version=v59
+url=https://aka.doubaocdn.com/s/Zhr1XCTQhZ
+sha1=1f75d7d0acf79fbe4ae00c5990f8b43afd25f0c8
+bytes=603451
+note=云合并身份键改用真实id(legacy下标id退回内容指纹)，两台设备的旧数据不再互相吞并；当前任务指向已完成任务时自动归零；切换任务同步刷新崩溃恢复草稿
